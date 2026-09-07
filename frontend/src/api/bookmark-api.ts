@@ -1,7 +1,7 @@
 import { api } from "./api";
 import type { CreateBookmarkType, QueryParamsType } from "../../../shared";
 
-type Bookmark = {
+export type Bookmark = {
   id: number;
   title: string;
   url: string;
@@ -27,6 +27,17 @@ export const bookmarkApi = api.injectEndpoints({
       }),
       invalidatesTags: ["Bookmarks"],
     }),
+    updateBookmark: builder.mutation<
+      { data: Bookmark },
+      { id: number; data: CreateBookmarkType }
+    >({
+      query: ({ id, data }) => ({
+        url: `/bookmarks/${id}`,
+        method: "PUT",
+        data,
+      }),
+      invalidatesTags: ["Bookmarks"],
+    }),
     getBookmarks: builder.query<BookmarkListResponse, QueryParamsType>({
       query: (params = {}) => ({
         url: "/bookmarks",
@@ -38,4 +49,8 @@ export const bookmarkApi = api.injectEndpoints({
   }),
 });
 
-export const { useCreateBookmarkMutation, useGetBookmarksQuery } = bookmarkApi;
+export const {
+  useCreateBookmarkMutation,
+  useUpdateBookmarkMutation,
+  useGetBookmarksQuery,
+} = bookmarkApi;

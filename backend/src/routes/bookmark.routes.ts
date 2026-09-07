@@ -2,8 +2,10 @@ import { requireAuth, validate } from "./../middleware";
 import { Router } from "express";
 import {
   createBookmark,
+  getBookmarkById,
   getBookmarksByUserId,
   testDatabaseConnection,
+  updateBookmark,
 } from "../controllers";
 import { createBookmarkSchema } from "../../../shared/schemas/bookmark.schema";
 import { asyncHandler } from "../utils";
@@ -19,5 +21,14 @@ router.post(
 );
 
 router.get("/", requireAuth, asyncHandler(getBookmarksByUserId));
+
+router.get("/:id", requireAuth, asyncHandler(getBookmarkById));
+
+router.put(
+  "/:id",
+  requireAuth,
+  validate(createBookmarkSchema),
+  asyncHandler(updateBookmark),
+);
 
 export default router;

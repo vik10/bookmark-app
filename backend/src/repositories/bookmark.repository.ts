@@ -1,5 +1,6 @@
 import { CreateBookmarkType, QueryParamsType } from "../../../shared";
-import { pool } from "../config";
+import { logger, pool } from "../config";
+import { UpdateBookmarkType } from "./bookmarks.type";
 
 export const insertBookmark = async (
   data: CreateBookmarkType & { userId: string },
@@ -17,7 +18,7 @@ export const getBookmarksByUserId = async (
   queryParams: QueryParamsType,
 ) => {
   const { sort = "", search = "" } = queryParams;
-  const [sortBy, sortOrder] = sort.split(":");
+  const [sortBy, sortOrder = "desc"] = sort.split(":");
 
   const allowedSortColumns: Record<string, string> = {
     title: "title",
@@ -36,4 +37,21 @@ export const getBookmarksByUserId = async (
                    ORDER BY ${sortColumn} ${order}`;
   const result = await pool.query(query, [userId, searchPattern]);
   return result.rows;
+};
+
+export const getBookmarkById = async (id: string) => {
+  const result = await pool.query("SELECT * FROM bookmarks WHERE id=$1", [id]);
+  return result.rows[0];
+};
+
+export const updateBookmark = async (data: UpdateBookmarkType) => {
+  const { title, url, id } = data;
+  const query = `UPDATE bookmarks 
+                 SET title=$1,
+                     url=$2
+                 WHERE id=$3
+                 RETURNING *`;
+
+  const result = await pool.query(query, [title, url, id]);
+  return result.rows[0];
 };
