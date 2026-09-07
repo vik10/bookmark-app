@@ -2,7 +2,9 @@ import { Request, Response } from "express";
 import { logger, pool } from "../config";
 import {
   createBookmarkService,
+  getBookmarkByIdServic,
   getBookmarksByUserIdService,
+  updateBookmarkService,
 } from "../services";
 
 export const testDatabaseConnection = async (
@@ -39,4 +41,20 @@ export const getBookmarksByUserId = async (req: Request, res: Response) => {
   const userId = req.session.userId;
   const result = await getBookmarksByUserIdService(Number(userId), req.query);
   res.status(200).json(result);
+};
+
+export const getBookmarkById = async (req: Request, res: Response) => {
+  const idParam = req.params.id;
+  const id = Array.isArray(idParam) ? idParam[0] : idParam;
+
+  const bookmark = await getBookmarkByIdServic(id);
+  res.status(200).json(bookmark);
+};
+
+export const updateBookmark = async (req: Request, res: Response) => {
+  const { title, url } = req.body;
+  const idParam = req.params.id;
+  const id = Array.isArray(idParam) ? idParam[0] : idParam;
+  const updatedBookmark = await updateBookmarkService({ title, url, id });
+  res.status(200).json(updatedBookmark);
 };
