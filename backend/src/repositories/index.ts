@@ -1,2 +1,2 @@
-export * from "./user.repository";
-export * from "./bookmark.repository";
+export * as userRepository from "./user.repository";
+export * as bookmarkRepository from "./bookmark.repository";

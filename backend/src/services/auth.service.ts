@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { createUser, findUserByEmail } from "../repositories";
+import { userRepository } from "../repositories/index";
 import { createAppError } from "../utils";
 
 export const signupUser = async (
@@ -12,19 +12,19 @@ export const signupUser = async (
     .update(password)
     .digest("hex");
 
-  const existingUser = await findUserByEmail(email);
+  const existingUser = await userRepository.findUserByEmail(email);
 
   if (existingUser) {
     throw createAppError("User with this email already exists", 409);
   }
 
-  const user = await createUser(fullName, email, passwordHash);
+  const user = await userRepository.createUser(fullName, email, passwordHash);
 
   return { message: "User signed up successfully", data: user };
 };
 
 export const loginUser = async (email: string, password: string) => {
-  const existingUser = await findUserByEmail(email);
+  const existingUser = await userRepository.findUserByEmail(email);
 
   if (!existingUser) {
     throw createAppError("Invalid email or password --email-test--", 401);

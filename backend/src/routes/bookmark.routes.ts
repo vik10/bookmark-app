@@ -7,7 +7,10 @@ import {
   testDatabaseConnection,
   updateBookmark,
 } from "../controllers";
-import { createBookmarkSchema } from "../../../shared/schemas/bookmark.schema";
+import {
+  bookmarkIdSchema,
+  createBookmarkSchema,
+} from "../../../shared/schemas/bookmark.schema";
 import { asyncHandler } from "../utils";
 
 const router = Router();
@@ -22,12 +25,18 @@ router.post(
 
 router.get("/", requireAuth, asyncHandler(getBookmarksByUserId));
 
-router.get("/:id", requireAuth, asyncHandler(getBookmarkById));
+router.get(
+  "/:id",
+  requireAuth,
+  validate(bookmarkIdSchema, "params"),
+  asyncHandler(getBookmarkById),
+);
 
 router.put(
   "/:id",
   requireAuth,
   validate(createBookmarkSchema),
+  validate(bookmarkIdSchema, "params"),
   asyncHandler(updateBookmark),
 );
 
