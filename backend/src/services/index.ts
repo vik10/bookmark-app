@@ -1,2 +1,2 @@
-export * from "./auth.service";
-export * from "./bookmark.service";
+export * as authService from "./auth.service";
+export * as bookmarkService from "./bookmark.service";

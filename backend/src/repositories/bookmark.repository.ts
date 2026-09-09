@@ -1,5 +1,5 @@
 import { CreateBookmarkType, QueryParamsType } from "../../../shared";
-import { logger, pool } from "../config";
+import { pool } from "../config";
 import { UpdateBookmarkType } from "./bookmarks.type";
 
 export const insertBookmark = async (
@@ -39,19 +39,23 @@ export const getBookmarksByUserId = async (
   return result.rows;
 };
 
-export const getBookmarkById = async (id: string) => {
-  const result = await pool.query("SELECT * FROM bookmarks WHERE id=$1", [id]);
+export const getBookmarkById = async (id: string, userId: number) => {
+  const query = `SELECT * FROM bookmarks
+                  WHERE id=$1
+                  AND user_id=$2`;
+  const result = await pool.query(query, [id, userId]);
   return result.rows[0];
 };
 
 export const updateBookmark = async (data: UpdateBookmarkType) => {
-  const { title, url, id } = data;
+  const { title, url, id, userId } = data;
   const query = `UPDATE bookmarks 
                  SET title=$1,
                      url=$2
                  WHERE id=$3
+                 AND user_id=$4
                  RETURNING *`;
 
-  const result = await pool.query(query, [title, url, id]);
+  const result = await pool.query(query, [title, url, id, userId]);
   return result.rows[0];
 };

@@ -5,3 +5,11 @@ export const createBookmarkSchema = z.object({
   url: z.url("Enter a valid URl"),
   description: z.string().nullish(),
 });
+
+export const bookmarkIdSchema = z.object({
+  id: z
+    .string()
+    .regex(/^\d+$/, "Bookmark ID must be a valid number")
+    .transform(Number)
+    .pipe(z.number().int().positive()),
+});

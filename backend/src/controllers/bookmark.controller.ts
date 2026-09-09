@@ -1,11 +1,6 @@
 import { Request, Response } from "express";
 import { logger, pool } from "../config";
-import {
-  createBookmarkService,
-  getBookmarkByIdServic,
-  getBookmarksByUserIdService,
-  updateBookmarkService,
-} from "../services";
+import { bookmarkService } from "../services/index";
 
 export const testDatabaseConnection = async (
   _req: Request,
@@ -30,7 +25,7 @@ export const testDatabaseConnection = async (
 };
 
 export const createBookmark = async (req: Request, res: Response) => {
-  const result = await createBookmarkService({
+  const result = await bookmarkService.createBookmarkService({
     ...req.body,
     userId: req.session.userId,
   });
@@ -39,22 +34,36 @@ export const createBookmark = async (req: Request, res: Response) => {
 
 export const getBookmarksByUserId = async (req: Request, res: Response) => {
   const userId = req.session.userId;
-  const result = await getBookmarksByUserIdService(Number(userId), req.query);
+  const result = await bookmarkService.getBookmarksByUserIdService(
+    Number(userId),
+    req.query,
+  );
   res.status(200).json(result);
 };
 
 export const getBookmarkById = async (req: Request, res: Response) => {
+  const userId = req.session.userId;
   const idParam = req.params.id;
   const id = Array.isArray(idParam) ? idParam[0] : idParam;
 
-  const bookmark = await getBookmarkByIdServic(id);
+  const bookmark = await bookmarkService.getBookmarkByIdServic(
+    id,
+    Number(userId),
+  );
   res.status(200).json(bookmark);
 };
 
 export const updateBookmark = async (req: Request, res: Response) => {
+  const userId = Number(req.session.userId);
+
   const { title, url } = req.body;
   const idParam = req.params.id;
   const id = Array.isArray(idParam) ? idParam[0] : idParam;
-  const updatedBookmark = await updateBookmarkService({ title, url, id });
+  const updatedBookmark = await bookmarkService.updateBookmarkService({
+    title,
+    url,
+    id,
+    userId,
+  });
   res.status(200).json(updatedBookmark);
 };
