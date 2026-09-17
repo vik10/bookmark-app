@@ -8,11 +8,14 @@ export type Bookmark = {
   description?: string | null;
   created_at?: string;
   user_id?: number;
+  is_read?: boolean | null;
 };
 
 type BookmarkListResponse = {
   data: Bookmark[];
 };
+
+type BookmarkQueryParams = Partial<QueryParamsType>;
 
 export const bookmarkApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -38,7 +41,21 @@ export const bookmarkApi = api.injectEndpoints({
       }),
       invalidatesTags: ["Bookmarks"],
     }),
-    getBookmarks: builder.query<BookmarkListResponse, QueryParamsType>({
+    markBookmarkAsRead: builder.mutation<{ data: Bookmark }, number>({
+      query: (id) => ({
+        url: `/bookmarks/${id}/read`,
+        method: "PUT",
+      }),
+      invalidatesTags: ["Bookmarks"],
+    }),
+    deleteBookmark: builder.mutation<void, number>({
+      query: (id) => ({
+        url: `/bookmarks/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Bookmarks"],
+    }),
+    getBookmarks: builder.query<BookmarkListResponse, BookmarkQueryParams>({
       query: (params = {}) => ({
         url: "/bookmarks",
         method: "GET",
@@ -52,5 +69,7 @@ export const bookmarkApi = api.injectEndpoints({
 export const {
   useCreateBookmarkMutation,
   useUpdateBookmarkMutation,
+  useMarkBookmarkAsReadMutation,
+  useDeleteBookmarkMutation,
   useGetBookmarksQuery,
 } = bookmarkApi;

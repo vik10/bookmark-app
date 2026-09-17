@@ -17,7 +17,9 @@ export const getBookmarksByUserId = async (
   userId: number,
   queryParams: QueryParamsType,
 ) => {
-  const { sort = "", search = "" } = queryParams;
+  const { sort = "", search = "", page, limit } = queryParams;
+
+  const offset = (page - 1) * limit;
   const [sortBy, sortOrder = "desc"] = sort.split(":");
 
   const allowedSortColumns: Record<string, string> = {
@@ -34,8 +36,15 @@ export const getBookmarksByUserId = async (
   const query = `SELECT * FROM bookmarks
                   WHERE LOWER(title) LIKE $2 
                   AND user_id=$1
-                   ORDER BY ${sortColumn} ${order}`;
-  const result = await pool.query(query, [userId, searchPattern]);
+                  ORDER BY ${sortColumn} ${order}
+                  LIMIT $3
+                  OFFSET $4`;
+  const result = await pool.query(query, [
+    userId,
+    searchPattern,
+    limit,
+    offset,
+  ]);
   return result.rows;
 };
 
@@ -58,4 +67,25 @@ export const updateBookmark = async (data: UpdateBookmarkType) => {
 
   const result = await pool.query(query, [title, url, id, userId]);
   return result.rows[0];
+};
+
+export const markBookmarkAsRead = async (id: string, userId: number) => {
+  await pool.query(`ALTER TABLE bookmarks
+                      ADD COLUMN IF NOT EXISTS is_read boolean`);
+
+  const query = `UPDATE bookmarks
+                 SET is_read=true
+                 WHERE id=$1
+                 AND user_id=$2
+                 RETURNING *`;
+  const result = await pool.query(query, [id, userId]);
+  return result.rows[0];
+};
+
+export const deleteBookmark = async (id: string, userId: number) => {
+  const query = `DELETE FROM bookmarks
+                  WHERE id=$1
+                  AND user_id=$2`;
+  const result = await pool.query(query, [id, userId]);
+  return result.rowCount === 1;
 };
