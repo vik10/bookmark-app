@@ -42,3 +42,24 @@ export const updateBookmarkService = async (data: UpdateBookmarkType) => {
     data: updatedBookmark,
   };
 };
+
+export const markBookmarkAsReadService = async (id: string, userId: number) => {
+  const updatedBookmark = await bookmarkRepository.markBookmarkAsRead(
+    id,
+    userId,
+  );
+  if (!updatedBookmark) {
+    throw createAppError("Bookmark not found", 404);
+  }
+  return {
+    data: updatedBookmark,
+  };
+};
+
+export const deleteBookmarkService = async (id: string, userId: number) => {
+  const isBookmarkDeleted = await bookmarkRepository.deleteBookmark(id, userId);
+
+  if (!isBookmarkDeleted) {
+    throw createAppError("Bookmark not found", 404);
+  }
+};

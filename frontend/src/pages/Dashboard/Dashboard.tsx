@@ -3,15 +3,18 @@ import {
   Card,
   CardContent,
   CardHeader,
+  IconButton,
   FormControl,
   InputLabel,
   Link,
   MenuItem,
+  Pagination,
   Select,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
 import { CommonDrawer } from "../../components";
 import { useDashboardController } from "./use-dashboard-controller";
 
@@ -25,13 +28,18 @@ const Dashboard = () => {
     searchQuery,
     sortBy,
     sortOrder,
-    setSearchQuery,
-    setSortBy,
-    setSortOrder,
+    page,
+    hasNextPage,
     handleCreate,
     handleEdit,
     handleCloseDrawer,
     handleBookmarkSubmit,
+    handleBookmarkVisit,
+    handleDelete,
+    handleSearchChange,
+    handleSortByChange,
+    handleSortOrderChange,
+    handlePageChange,
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
@@ -61,7 +69,7 @@ const Dashboard = () => {
             variant="outlined"
             fullWidth
             value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
+            onChange={(event) => handleSearchChange(event.target.value)}
           />
 
           <FormControl sx={{ minWidth: 180 }}>
@@ -71,7 +79,7 @@ const Dashboard = () => {
               label="Sort by"
               value={sortBy}
               onChange={(event) =>
-                setSortBy(
+                handleSortByChange(
                   event.target.value as "title" | "created_at" | "url" | "id",
                 )
               }
@@ -90,7 +98,7 @@ const Dashboard = () => {
               label="Order"
               value={sortOrder}
               onChange={(event) =>
-                setSortOrder(event.target.value as "asc" | "desc")
+                handleSortOrderChange(event.target.value as "asc" | "desc")
               }
             >
               <MenuItem value="desc">Descending</MenuItem>
@@ -113,23 +121,46 @@ const Dashboard = () => {
 
         <Stack spacing={2}>
           {bookmarks.map((bookmark) => (
-            <Card key={bookmark.id} variant="outlined">
+            <Card
+              key={bookmark.id}
+              variant="outlined"
+              sx={
+                bookmark.is_read
+                  ? {
+                      borderColor: "success.light",
+                      backgroundColor: "rgba(46, 125, 50, 0.06)",
+                    }
+                  : undefined
+              }
+            >
               <CardHeader
                 title={bookmark.title}
                 subheader={bookmark.created_at || "Recently added"}
                 action={
-                  <Button size="small" onClick={() => handleEdit(bookmark)}>
-                    Edit
-                  </Button>
+                  <Stack direction="row" spacing={1}>
+                    <Button size="small" onClick={() => handleEdit(bookmark)}>
+                      Edit
+                    </Button>
+                    <IconButton
+                      aria-label={`Delete ${bookmark.title}`}
+                      onClick={() => handleDelete(bookmark.id)}
+                      color="error"
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+                  </Stack>
                 }
               />
               <CardContent>
                 <Stack spacing={1}>
                   <Link
                     href={bookmark.url}
-                    target="_blank"
-                    rel="noreferrer"
                     underline="hover"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      void handleBookmarkVisit(bookmark);
+                    }}
+                    color={bookmark.is_read ? "success.dark" : "primary"}
                   >
                     {bookmark.url}
                   </Link>
@@ -142,6 +173,19 @@ const Dashboard = () => {
             </Card>
           ))}
         </Stack>
+
+        {(page > 1 || hasNextPage) && (
+          <Stack sx={{ alignItems: "center" }}>
+            <Pagination
+              page={page}
+              count={page + (hasNextPage ? 1 : 0)}
+              onChange={(_event, nextPage) => {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                handlePageChange(nextPage);
+              }}
+            />
+          </Stack>
+        )}
       </Stack>
 
       <CommonDrawer

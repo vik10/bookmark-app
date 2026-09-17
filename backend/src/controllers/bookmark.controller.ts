@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { logger, pool } from "../config";
 import { bookmarkService } from "../services/index";
+import { bookmarkQuerySchema } from "../../../shared/schemas/bookmark.schema";
 
 export const testDatabaseConnection = async (
   _req: Request,
@@ -34,9 +35,10 @@ export const createBookmark = async (req: Request, res: Response) => {
 
 export const getBookmarksByUserId = async (req: Request, res: Response) => {
   const userId = req.session.userId;
+  const query = bookmarkQuerySchema.parse(req.query);
   const result = await bookmarkService.getBookmarksByUserIdService(
     Number(userId),
-    req.query,
+    query,
   );
   res.status(200).json(result);
 };
@@ -66,4 +68,25 @@ export const updateBookmark = async (req: Request, res: Response) => {
     userId,
   });
   res.status(200).json(updatedBookmark);
+};
+
+export const markBookmarkAsRead = async (req: Request, res: Response) => {
+  const userId = Number(req.session.userId);
+  const idParam = req.params.id;
+  const id = Array.isArray(idParam) ? idParam[0] : idParam;
+  const updatedBookmark = await bookmarkService.markBookmarkAsReadService(
+    id,
+    userId,
+  );
+  res.status(200).json(updatedBookmark);
+};
+
+export const deleteBookmark = async (req: Request, res: Response) => {
+  const userId = Number(req.session.userId);
+  const idParam = req.params.id;
+  const id = Array.isArray(idParam) ? idParam[0] : idParam;
+  logger.info(id);
+  logger.info(userId);
+  await bookmarkService.deleteBookmarkService(id, userId);
+  res.status(204).send();
 };

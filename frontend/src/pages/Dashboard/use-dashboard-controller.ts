@@ -7,7 +7,9 @@ import {
 } from "../../../../shared";
 import {
   useCreateBookmarkMutation,
+  useDeleteBookmarkMutation,
   useGetBookmarksQuery,
+  useMarkBookmarkAsReadMutation,
   useUpdateBookmarkMutation,
   type Bookmark,
 } from "../../api/bookmark-api";
@@ -22,16 +24,23 @@ export const useDashboardController = () => {
     "created_at",
   );
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [page, setPage] = useState(1);
+  const limit = 10;
 
   const form = useForm<CreateBookmarkType>({
     resolver: zodResolver(createBookmarkSchema),
   });
   const [createBookmark] = useCreateBookmarkMutation();
   const [updateBookmark] = useUpdateBookmarkMutation();
+  const [markBookmarkAsRead] = useMarkBookmarkAsReadMutation();
+  const [deleteBookmark] = useDeleteBookmarkMutation();
   const { data, isLoading, isError } = useGetBookmarksQuery({
     search: searchQuery,
     sort: `${sortBy}:${sortOrder}`,
+    page,
+    limit,
   });
+  const bookmarks = data?.data ?? [];
 
   const handleCreate = () => {
     form.reset({ title: "", url: "", description: "" });
@@ -55,6 +64,38 @@ export const useDashboardController = () => {
     form.reset();
   };
 
+  const handleDelete = async (bookmarkId: number) => {
+    await deleteBookmark(bookmarkId).unwrap();
+
+    if (page > 1 && bookmarks.length === 1) {
+      setPage((currentPage) => currentPage - 1);
+    }
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    setPage(1);
+  };
+
+  const handleSortByChange = (value: typeof sortBy) => {
+    setSortBy(value);
+    setPage(1);
+  };
+
+  const handleSortOrderChange = (value: typeof sortOrder) => {
+    setSortOrder(value);
+    setPage(1);
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage);
+  };
+
+  const handleBookmarkVisit = async (bookmark: Bookmark) => {
+    window.open(bookmark.url, "_blank", "noopener,noreferrer");
+    await markBookmarkAsRead(bookmark.id).unwrap();
+  };
+
   const handleSubmit = async (data: CreateBookmarkType) => {
     if (editingBookmarkId === null) {
       await createBookmark(data).unwrap();
@@ -66,7 +107,7 @@ export const useDashboardController = () => {
   };
 
   return {
-    bookmarks: data?.data ?? [],
+    bookmarks,
     isLoading,
     isError,
     isDrawerOpen,
@@ -74,12 +115,18 @@ export const useDashboardController = () => {
     searchQuery,
     sortBy,
     sortOrder,
-    setSearchQuery,
-    setSortBy,
-    setSortOrder,
+    page,
+    limit,
+    hasNextPage: bookmarks.length === limit,
     handleCreate,
     handleEdit,
     handleCloseDrawer,
+    handleDelete,
+    handleSearchChange,
+    handleSortByChange,
+    handleSortOrderChange,
+    handlePageChange,
+    handleBookmarkVisit,
     handleBookmarkSubmit: handleSubmit,
     ...form,
   };

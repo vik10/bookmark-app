@@ -2,13 +2,16 @@ import { requireAuth, validate } from "./../middleware";
 import { Router } from "express";
 import {
   createBookmark,
+  deleteBookmark,
   getBookmarkById,
   getBookmarksByUserId,
+  markBookmarkAsRead,
   testDatabaseConnection,
   updateBookmark,
 } from "../controllers";
 import {
   bookmarkIdSchema,
+  bookmarkQuerySchema,
   createBookmarkSchema,
 } from "../../../shared/schemas/bookmark.schema";
 import { asyncHandler } from "../utils";
@@ -23,7 +26,12 @@ router.post(
   asyncHandler(createBookmark),
 );
 
-router.get("/", requireAuth, asyncHandler(getBookmarksByUserId));
+router.get(
+  "/",
+  requireAuth,
+  validate(bookmarkQuerySchema),
+  asyncHandler(getBookmarksByUserId),
+);
 
 router.get(
   "/:id",
@@ -38,6 +46,20 @@ router.put(
   validate(createBookmarkSchema),
   validate(bookmarkIdSchema, "params"),
   asyncHandler(updateBookmark),
+);
+
+router.put(
+  "/:id/read",
+  requireAuth,
+  validate(bookmarkIdSchema, "params"),
+  asyncHandler(markBookmarkAsRead),
+);
+
+router.delete(
+  "/:id",
+  requireAuth,
+  validate(bookmarkIdSchema, "params"),
+  asyncHandler(deleteBookmark),
 );
 
 export default router;
