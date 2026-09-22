@@ -26,7 +26,7 @@ export const testDatabaseConnection = async (
 };
 
 export const createBookmark = async (req: Request, res: Response) => {
-  const result = await bookmarkService.createBookmarkService({
+  const result = await bookmarkService.createBookmark({
     ...req.body,
     userId: req.session.userId,
   });
@@ -36,7 +36,7 @@ export const createBookmark = async (req: Request, res: Response) => {
 export const getBookmarksByUserId = async (req: Request, res: Response) => {
   const userId = req.session.userId;
   const query = bookmarkQuerySchema.parse(req.query);
-  const result = await bookmarkService.getBookmarksByUserIdService(
+  const result = await bookmarkService.getBookmarksByUserId(
     Number(userId),
     query,
   );
@@ -45,8 +45,7 @@ export const getBookmarksByUserId = async (req: Request, res: Response) => {
 
 export const getBookmarkById = async (req: Request, res: Response) => {
   const userId = req.session.userId;
-  const idParam = req.params.id;
-  const id = Array.isArray(idParam) ? idParam[0] : idParam;
+  const id = String(req.params.id);
 
   const bookmark = await bookmarkService.getBookmarkByIdServic(
     id,
@@ -59,9 +58,8 @@ export const updateBookmark = async (req: Request, res: Response) => {
   const userId = Number(req.session.userId);
 
   const { title, url } = req.body;
-  const idParam = req.params.id;
-  const id = Array.isArray(idParam) ? idParam[0] : idParam;
-  const updatedBookmark = await bookmarkService.updateBookmarkService({
+  const id = String(req.params.id);
+  const updatedBookmark = await bookmarkService.updateBookmark({
     title,
     url,
     id,
@@ -72,21 +70,15 @@ export const updateBookmark = async (req: Request, res: Response) => {
 
 export const markBookmarkAsRead = async (req: Request, res: Response) => {
   const userId = Number(req.session.userId);
-  const idParam = req.params.id;
-  const id = Array.isArray(idParam) ? idParam[0] : idParam;
-  const updatedBookmark = await bookmarkService.markBookmarkAsReadService(
-    id,
-    userId,
-  );
+  const id = String(req.params.id);
+  const updatedBookmark = await bookmarkService.markBookmarkAsRead(id, userId);
   res.status(200).json(updatedBookmark);
 };
 
 export const deleteBookmark = async (req: Request, res: Response) => {
   const userId = Number(req.session.userId);
-  const idParam = req.params.id;
-  const id = Array.isArray(idParam) ? idParam[0] : idParam;
-  logger.info(id);
-  logger.info(userId);
-  await bookmarkService.deleteBookmarkService(id, userId);
+  const id = String(req.params.id);
+
+  await bookmarkService.deleteBookmark(id, userId);
   res.status(204).send();
 };

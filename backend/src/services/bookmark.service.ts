@@ -3,7 +3,7 @@ import { CreateBookmarkType, QueryParamsType } from "../../../shared";
 import { bookmarkRepository } from "../repositories/index";
 import { createAppError } from "../utils";
 
-export const createBookmarkService = async (
+export const createBookmark = async (
   data: CreateBookmarkType & { userId: string },
 ) => {
   const bookmark = await bookmarkRepository.insertBookmark(data);
@@ -13,7 +13,7 @@ export const createBookmarkService = async (
   };
 };
 
-export const getBookmarksByUserIdService = async (
+export const getBookmarksByUserId = async (
   userId: number,
   query: QueryParamsType,
 ) => {
@@ -33,7 +33,7 @@ export const getBookmarkByIdServic = async (id: string, userId: number) => {
   };
 };
 
-export const updateBookmarkService = async (data: UpdateBookmarkType) => {
+export const updateBookmark = async (data: UpdateBookmarkType) => {
   const updatedBookmark = await bookmarkRepository.updateBookmark(data);
   if (!updatedBookmark) {
     throw createAppError("Bookmark not found", 404);
@@ -43,7 +43,7 @@ export const updateBookmarkService = async (data: UpdateBookmarkType) => {
   };
 };
 
-export const markBookmarkAsReadService = async (id: string, userId: number) => {
+export const markBookmarkAsRead = async (id: string, userId: number) => {
   const updatedBookmark = await bookmarkRepository.markBookmarkAsRead(
     id,
     userId,
@@ -56,7 +56,7 @@ export const markBookmarkAsReadService = async (id: string, userId: number) => {
   };
 };
 
-export const deleteBookmarkService = async (id: string, userId: number) => {
+export const deleteBookmark = async (id: string, userId: number) => {
   const isBookmarkDeleted = await bookmarkRepository.deleteBookmark(id, userId);
 
   if (!isBookmarkDeleted) {
