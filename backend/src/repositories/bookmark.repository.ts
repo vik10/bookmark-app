@@ -70,9 +70,6 @@ export const updateBookmark = async (data: UpdateBookmarkType) => {
 };
 
 export const markBookmarkAsRead = async (id: string, userId: number) => {
-  await pool.query(`ALTER TABLE bookmarks
-                      ADD COLUMN IF NOT EXISTS is_read boolean`);
-
   const query = `UPDATE bookmarks
                  SET is_read=true
                  WHERE id=$1
