@@ -15,12 +15,14 @@ import {
   Typography,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
+import bookmarkJson from "../../../../bookmark.json";
 import { CommonDrawer } from "../../components";
 import { useDashboardController } from "./use-dashboard-controller";
 
 const Dashboard = () => {
   const {
     bookmarks,
+
     isLoading,
     isError,
     isDrawerOpen,
@@ -33,16 +35,16 @@ const Dashboard = () => {
     handleCreate,
     handleEdit,
     handleCloseDrawer,
-    handleBookmarkSubmit,
     handleBookmarkVisit,
     handleDelete,
-    handleSearchChange,
-    handleSortByChange,
-    handleSortOrderChange,
-    handlePageChange,
+    handleSearchInputChange,
+    handleSortBySelectChange,
+    handleSortOrderSelectChange,
+    handlePaginationChange,
     register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
+    errors,
+    isSubmitting,
+    handleFormSubmit,
   } = useDashboardController();
 
   return (
@@ -53,9 +55,11 @@ const Dashboard = () => {
           sx={{ justifyContent: "space-between", alignItems: "center" }}
           spacing={2}
         >
-          <Typography variant="h4">Dashboard</Typography>
+          <Typography variant="h4">
+            {bookmarkJson.bookmark_dashboard_title}
+          </Typography>
           <Button variant="contained" onClick={handleCreate}>
-            Create New Bookmark
+            {bookmarkJson.bookmark_action_create_new}
           </Button>
         </Stack>
 
@@ -65,57 +69,69 @@ const Dashboard = () => {
           sx={{ alignItems: { xs: "stretch", sm: "center" } }}
         >
           <TextField
-            label="Search bookmarks"
+            label={bookmarkJson.bookmark_search_label}
             variant="outlined"
             fullWidth
             value={searchQuery}
-            onChange={(event) => handleSearchChange(event.target.value)}
+            onChange={handleSearchInputChange}
           />
 
           <FormControl sx={{ minWidth: 180 }}>
-            <InputLabel id="sort-by-label">Sort by</InputLabel>
+            <InputLabel id="sort-by-label">
+              {bookmarkJson.bookmark_filter_sort_by}
+            </InputLabel>
             <Select
               labelId="sort-by-label"
-              label="Sort by"
+              label={bookmarkJson.bookmark_filter_sort_by}
               value={sortBy}
-              onChange={(event) =>
-                handleSortByChange(
-                  event.target.value as "title" | "created_at" | "url" | "id",
-                )
-              }
+              onChange={handleSortBySelectChange}
             >
-              <MenuItem value="created_at">Date</MenuItem>
-              <MenuItem value="title">Title</MenuItem>
-              <MenuItem value="url">URL</MenuItem>
-              <MenuItem value="id">ID</MenuItem>
+              <MenuItem value="created_at">
+                {bookmarkJson.bookmark_filter_date}
+              </MenuItem>
+              <MenuItem value="title">
+                {bookmarkJson.bookmark_filter_title}
+              </MenuItem>
+              <MenuItem value="url">
+                {bookmarkJson.bookmark_filter_url}
+              </MenuItem>
+              <MenuItem value="id">{bookmarkJson.bookmark_filter_id}</MenuItem>
             </Select>
           </FormControl>
 
           <FormControl sx={{ minWidth: 160 }}>
-            <InputLabel id="sort-order-label">Order</InputLabel>
+            <InputLabel id="sort-order-label">
+              {bookmarkJson.bookmark_filter_order}
+            </InputLabel>
             <Select
               labelId="sort-order-label"
-              label="Order"
+              label={bookmarkJson.bookmark_filter_order}
               value={sortOrder}
-              onChange={(event) =>
-                handleSortOrderChange(event.target.value as "asc" | "desc")
-              }
+              onChange={handleSortOrderSelectChange}
             >
-              <MenuItem value="desc">Descending</MenuItem>
-              <MenuItem value="asc">Ascending</MenuItem>
+              <MenuItem value="desc">
+                {bookmarkJson.bookmark_filter_descending}
+              </MenuItem>
+              <MenuItem value="asc">
+                {bookmarkJson.bookmark_filter_ascending}
+              </MenuItem>
             </Select>
           </FormControl>
         </Stack>
 
-        {isLoading && <Typography>Loading bookmarks...</Typography>}
+        {isLoading && <Typography>{bookmarkJson.bookmark_loading}</Typography>}
         {isError && (
-          <Typography color="error">Unable to load bookmarks.</Typography>
+          <Typography color="error">
+            {bookmarkJson.bookmark_unable_to_load}
+          </Typography>
         )}
-        <p>Total: {bookmarks.length}</p>
+        <p>
+          {bookmarkJson.bookmark_count_total} {bookmarks.length}
+        </p>
 
         {!isLoading && bookmarks.length === 0 && (
           <Typography variant="body1" color="text.secondary">
-            No bookmarks found.
+            {bookmarkJson.bookmark_no_results}
           </Typography>
         )}
 
@@ -135,14 +151,17 @@ const Dashboard = () => {
             >
               <CardHeader
                 title={bookmark.title}
-                subheader={bookmark.created_at || "Recently added"}
+                subheader={
+                  bookmark.created_at ||
+                  bookmarkJson.bookmark_card_recently_added
+                }
                 action={
                   <Stack direction="row" spacing={1}>
                     <Button size="small" onClick={() => handleEdit(bookmark)}>
-                      Edit
+                      {bookmarkJson.bookmark_action_edit}
                     </Button>
                     <IconButton
-                      aria-label={`Delete ${bookmark.title}`}
+                      aria-label={`${bookmarkJson.bookmark_action_delete} ${bookmark.title}`}
                       onClick={() => handleDelete(bookmark.id)}
                       color="error"
                     >
@@ -156,17 +175,17 @@ const Dashboard = () => {
                   <Link
                     href={bookmark.url}
                     underline="hover"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      void handleBookmarkVisit(bookmark);
-                    }}
+                    onClick={(event) =>
+                      void handleBookmarkVisit(bookmark, event)
+                    }
                     color={bookmark.is_read ? "success.dark" : "primary"}
                   >
                     {bookmark.url}
                   </Link>
 
                   <Typography variant="body2" color="text.secondary">
-                    {bookmark.description || "No description added."}
+                    {bookmark.description ||
+                      bookmarkJson.bookmark_card_description_empty}
                   </Typography>
                 </Stack>
               </CardContent>
@@ -179,21 +198,22 @@ const Dashboard = () => {
             <Pagination
               page={page}
               count={page + (hasNextPage ? 1 : 0)}
-              onChange={(_event, nextPage) => {
-                window.scrollTo({ top: 0, behavior: "smooth" });
-                handlePageChange(nextPage);
-              }}
+              onChange={handlePaginationChange}
             />
           </Stack>
         )}
       </Stack>
 
       <CommonDrawer
-        title={isEditing ? "Edit Bookmark" : "Create New Bookmark"}
+        title={
+          isEditing
+            ? bookmarkJson.bookmark_drawer_edit_title
+            : bookmarkJson.bookmark_drawer_create_title
+        }
         open={isDrawerOpen}
         onClose={handleCloseDrawer}
       >
-        <form onSubmit={handleSubmit(handleBookmarkSubmit)} noValidate>
+        <form onSubmit={handleFormSubmit} noValidate>
           <Stack spacing={2}>
             <TextField
               label="Title"
@@ -227,10 +247,12 @@ const Dashboard = () => {
               sx={{ justifyContent: "flex-end" }}
             >
               <Button variant="outlined" onClick={handleCloseDrawer}>
-                Cancel
+                {bookmarkJson.bookmark_action_cancel}
               </Button>
               <Button type="submit" variant="contained" disabled={isSubmitting}>
-                {isSubmitting ? "Saving..." : "Save Bookmark"}
+                {isSubmitting
+                  ? bookmarkJson.bookmark_action_saving
+                  : bookmarkJson.bookmark_action_save}
               </Button>
             </Stack>
           </Stack>

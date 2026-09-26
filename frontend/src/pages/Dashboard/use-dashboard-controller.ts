@@ -1,6 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { ChangeEvent, MouseEvent } from "react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import type { SelectChangeEvent } from "@mui/material/Select";
 import {
   createBookmarkSchema,
   type CreateBookmarkType,
@@ -77,9 +79,21 @@ export const useDashboardController = () => {
     setPage(1);
   };
 
+  const handleSearchInputChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    handleSearchChange(event.target.value);
+  };
+
   const handleSortByChange = (value: typeof sortBy) => {
     setSortBy(value);
     setPage(1);
+  };
+
+  const handleSortBySelectChange = (
+    event: SelectChangeEvent<typeof sortBy>,
+  ) => {
+    handleSortByChange(event.target.value as typeof sortBy);
   };
 
   const handleSortOrderChange = (value: typeof sortOrder) => {
@@ -87,11 +101,29 @@ export const useDashboardController = () => {
     setPage(1);
   };
 
+  const handleSortOrderSelectChange = (
+    event: SelectChangeEvent<typeof sortOrder>,
+  ) => {
+    handleSortOrderChange(event.target.value as typeof sortOrder);
+  };
+
   const handlePageChange = (nextPage: number) => {
     setPage(nextPage);
   };
 
-  const handleBookmarkVisit = async (bookmark: Bookmark) => {
+  const handlePaginationChange = (
+    _event: ChangeEvent<unknown>,
+    nextPage: number,
+  ) => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    handlePageChange(nextPage);
+  };
+
+  const handleBookmarkVisit = async (
+    bookmark: Bookmark,
+    event: MouseEvent<HTMLAnchorElement>,
+  ) => {
+    event.preventDefault();
     window.open(bookmark.url, "_blank", "noopener,noreferrer");
     await markBookmarkAsRead(bookmark.id).unwrap();
   };
@@ -105,6 +137,8 @@ export const useDashboardController = () => {
 
     handleCloseDrawer();
   };
+
+  const handleFormSubmit = form.handleSubmit(handleSubmit);
 
   return {
     bookmarks,
@@ -127,7 +161,14 @@ export const useDashboardController = () => {
     handleSortOrderChange,
     handlePageChange,
     handleBookmarkVisit,
+    handleSearchInputChange,
+    handleSortBySelectChange,
+    handleSortOrderSelectChange,
+    handlePaginationChange,
     handleBookmarkSubmit: handleSubmit,
-    ...form,
+    register: form.register,
+    errors: form.formState.errors,
+    isSubmitting: form.formState.isSubmitting,
+    handleFormSubmit,
   };
 };
