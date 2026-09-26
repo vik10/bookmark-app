@@ -3,6 +3,7 @@ import { Button, TextField, Typography } from "@mui/material";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
+import bookmarkJson from "../../../../bookmark.json";
 import { useSignupUserMutation } from "../../api/auth-api";
 import { AppSnackbar } from "../../components";
 import { signupSchema, type SignupData } from "../../../../shared";
@@ -32,7 +33,8 @@ const SignUp = () => {
       setToastOpen(true);
       navigate("/login");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Signup failed";
+      const message =
+        error instanceof Error ? error.message : bookmarkJson.signup_failed;
 
       console.error("Signup failed:", error);
       alert(message);
@@ -45,10 +47,10 @@ const SignUp = () => {
       onSubmit={handleSubmit(onSubmit)}
       noValidate
     >
-      <Typography variant="h2">Bookmark Web Sign Up</Typography>
+      <Typography variant="h2">{bookmarkJson.auth_signup_title}</Typography>
 
       <TextField
-        label="First Name"
+        label={bookmarkJson.signup_first_name_label}
         variant="outlined"
         fullWidth
         margin="normal"
@@ -58,7 +60,7 @@ const SignUp = () => {
       />
 
       <TextField
-        label="Last Name"
+        label={bookmarkJson.signup_last_name_label}
         variant="outlined"
         fullWidth
         margin="normal"
@@ -68,7 +70,7 @@ const SignUp = () => {
       />
 
       <TextField
-        label="Email"
+        label={bookmarkJson.auth_email_label}
         variant="outlined"
         fullWidth
         margin="normal"
@@ -78,7 +80,7 @@ const SignUp = () => {
       />
 
       <TextField
-        label="Password"
+        label={bookmarkJson.auth_password_label}
         variant="outlined"
         fullWidth
         margin="normal"
@@ -89,17 +91,18 @@ const SignUp = () => {
       />
 
       <Button type="submit" variant="contained" color="primary">
-        Sign Up
+        {bookmarkJson.auth_signup_button}
       </Button>
 
       <Typography variant="body1">
-        Already have an account? <a href="/login">Login</a>
+        {bookmarkJson.login_account_prompt}{" "}
+        <a href="/login">{bookmarkJson.auth_login_button}</a>
       </Typography>
 
       <AppSnackbar
         open={toastOpen}
         onClose={() => setToastOpen(false)}
-        message="Signup successful! Login now..."
+        message={bookmarkJson.signup_success_message}
         severity="success"
       />
     </form>

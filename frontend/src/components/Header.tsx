@@ -1,6 +1,7 @@
 import { AppBar, Box, Button, Toolbar, Typography } from "@mui/material";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router";
+import bookmarkJson from "../../bookmark.json";
 import { api } from "../api/api";
 import { useLogoutUserMutation } from "../api/auth-api";
 import { useAuth } from "../hooks/use-auth";
@@ -25,7 +26,7 @@ const Header = () => {
           component="div"
           sx={{ flexGrow: 1, fontWeight: "bold" }}
         >
-          My BookMark
+          {bookmarkJson.user_brand_name}
         </Typography>
 
         <Box sx={{ display: "flex", alignItems: "center", gap: "20px" }}>
@@ -41,7 +42,7 @@ const Header = () => {
             variant="outlined"
             sx={{ borderColor: "white" }}
           >
-            Logout
+            {bookmarkJson.bookmark_action_logout}
           </Button>
         </Box>
       </Toolbar>

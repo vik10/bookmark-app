@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, TextField, Typography } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
+import bookmarkJson from "../../../../bookmark.json";
 import "./Login.scss";
 import { loginSchema, type LoginData } from "../../../../shared";
 import { useLoginUserMutation } from "../../api/auth-api";
@@ -24,7 +25,10 @@ const Login = () => {
       navigate("/dashboard");
     } catch (error) {
       setError("root", {
-        message: error instanceof Error ? error.message : "Login failed",
+        message:
+          error instanceof Error
+            ? error.message
+            : bookmarkJson.auth_login_error,
       });
     }
   };
@@ -35,9 +39,9 @@ const Login = () => {
       onSubmit={handleSubmit(onSubmit)}
       noValidate
     >
-      <Typography variant="h2">Login Page</Typography>
+      <Typography variant="h2">{bookmarkJson.login_page_title}</Typography>
       <TextField
-        label="Email"
+        label={bookmarkJson.auth_email_label}
         variant="outlined"
         fullWidth
         margin="normal"
@@ -46,7 +50,7 @@ const Login = () => {
         helperText={errors.email?.message}
       />
       <TextField
-        label="Password"
+        label={bookmarkJson.auth_password_label}
         variant="outlined"
         fullWidth
         margin="normal"
@@ -65,10 +69,13 @@ const Login = () => {
         loading={isLoading}
         disabled={isSubmitting}
       >
-        {isSubmitting ? "Logging in..." : "Login"}
+        {isSubmitting
+          ? bookmarkJson.auth_login_loading
+          : bookmarkJson.auth_login_button}
       </Button>
       <Typography variant="body1">
-        Don't have an account? <a href="/signup">Sign Up</a>
+        {bookmarkJson.auth_signup_cta}{" "}
+        <a href="/signup">{bookmarkJson.auth_signup_link}</a>
       </Typography>
     </form>
   );
