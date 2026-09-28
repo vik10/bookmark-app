@@ -1,7 +1,7 @@
 import { AppBar, Box, Button, Toolbar, Typography } from "@mui/material";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router";
-import bookmarkJson from "../../bookmark.json";
+import bookmarkJson from "../../../bookmark.json";
 import { api } from "../api/api";
 import { useLogoutUserMutation } from "../api/auth-api";
 import { useAuth } from "../hooks/use-auth";
