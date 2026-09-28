@@ -15,12 +15,21 @@ import {
   useUpdateBookmarkMutation,
   type Bookmark,
 } from "../../api/bookmark-api";
+import {
+  useCreateTagMutation,
+  useDeleteTagMutation,
+  useGetTagsQuery,
+  useUpdateTagMutation,
+  type Tag,
+} from "../../api/tag-api";
 
 export const useDashboardController = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [editingBookmarkId, setEditingBookmarkId] = useState<number | null>(
     null,
   );
+  const [tagDraft, setTagDraft] = useState("");
+  const [editingTagId, setEditingTagId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"title" | "created_at" | "url" | "id">(
     "created_at",
@@ -36,6 +45,9 @@ export const useDashboardController = () => {
   const [updateBookmark] = useUpdateBookmarkMutation();
   const [markBookmarkAsRead] = useMarkBookmarkAsReadMutation();
   const [deleteBookmark] = useDeleteBookmarkMutation();
+  const [createTag] = useCreateTagMutation();
+  const [updateTag] = useUpdateTagMutation();
+  const [deleteTag] = useDeleteTagMutation();
   const { data, isLoading, isError } = useGetBookmarksQuery({
     search: searchQuery,
     sort: `${sortBy}:${sortOrder}`,
@@ -43,6 +55,12 @@ export const useDashboardController = () => {
     limit,
   });
   const bookmarks = data?.data ?? [];
+  const {
+    data: tagData,
+    isLoading: isTagsLoading,
+    isError: isTagsError,
+  } = useGetTagsQuery();
+  const tags = tagData?.data ?? [];
 
   const handleCreate = () => {
     form.reset({ title: "", url: "", description: "" });
@@ -71,6 +89,40 @@ export const useDashboardController = () => {
 
     if (page > 1 && bookmarks.length === 1) {
       setPage((currentPage) => currentPage - 1);
+    }
+  };
+
+  const resetTagForm = () => {
+    setTagDraft("");
+    setEditingTagId(null);
+  };
+
+  const handleTagSubmit = async () => {
+    const name = tagDraft.trim();
+
+    if (!name) {
+      return;
+    }
+
+    if (editingTagId === null) {
+      await createTag({ name }).unwrap();
+    } else {
+      await updateTag({ id: editingTagId, name }).unwrap();
+    }
+
+    resetTagForm();
+  };
+
+  const handleTagEdit = (tag: Tag) => {
+    setTagDraft(tag.name);
+    setEditingTagId(tag.id);
+  };
+
+  const handleTagDelete = async (tagId: number) => {
+    await deleteTag(tagId).unwrap();
+
+    if (editingTagId === tagId) {
+      resetTagForm();
     }
   };
 
@@ -156,6 +208,9 @@ export const useDashboardController = () => {
     handleEdit,
     handleCloseDrawer,
     handleDelete,
+    handleTagSubmit,
+    handleTagEdit,
+    handleTagDelete,
     handleSearchChange,
     handleSortByChange,
     handleSortOrderChange,
@@ -170,5 +225,12 @@ export const useDashboardController = () => {
     errors: form.formState.errors,
     isSubmitting: form.formState.isSubmitting,
     handleFormSubmit,
+    tags,
+    isTagsLoading,
+    isTagsError,
+    tagDraft,
+    editingTagId,
+    setTagDraft,
+    resetTagForm,
   };
 };
