@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { requireAuth, validate } from "../middleware";
 import { asyncHandler } from "../utils";
-import { createTag, deleteTag, getTag, updateTag } from "../controllers";
+import { createTag, deleteTag, getTags, updateTag } from "../controllers";
 import {
   createTagSchema,
   tagIdSchema,
@@ -16,7 +16,7 @@ router.post(
   asyncHandler(createTag),
 );
 
-router.get("/", requireAuth, asyncHandler(getTag));
+router.get("/", requireAuth, asyncHandler(getTags));
 
 router.put(
   "/:id",

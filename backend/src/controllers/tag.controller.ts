@@ -8,7 +8,7 @@ export const createTag = async (req: Request, res: Response) => {
   res.status(201).json(result);
 };
 
-export const getTag = async (req: Request, res: Response) => {
+export const getTags = async (req: Request, res: Response) => {
   const userId = req.session.userId;
   const result = await tagService.getTags(Number(userId));
   res.status(200).json(result);
