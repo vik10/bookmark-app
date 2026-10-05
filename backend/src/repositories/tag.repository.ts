@@ -22,7 +22,7 @@ export const getTags = async (userId: number) => {
   return result.rows;
 };
 
-export const updateTag = async (name: string, userId: number, id: string) => {
+export const updateTag = async (name: string, userId: number, id: number) => {
   const result = await pool.query(
     `UPDATE tags
      SET name=$1 
@@ -34,7 +34,7 @@ export const updateTag = async (name: string, userId: number, id: string) => {
   return result.rows[0];
 };
 
-export const deleteTag = async (userId: number, id: string) => {
+export const deleteTag = async (userId: number, id: number) => {
   const result = await pool.query(
     `DELETE FROM tags
      WHERE user_id=$1 
@@ -43,4 +43,14 @@ export const deleteTag = async (userId: number, id: string) => {
     [userId, id],
   );
   return result.rowCount === 1;
+};
+
+export const getTagsByBookmarkId = async (bookmarkId: number) => {
+  const result = await pool.query(
+    `SELECT * FROM
+     bookmark_tags
+     WHERE bookmark_id=$1`,
+    [bookmarkId],
+  );
+  return result.rows;
 };

@@ -6,8 +6,10 @@ export const createTagSchema = z.object({
 
 export const tagIdSchema = z.object({
   id: z
-    .string()
-    .regex(/^\d+$/, "Tag ID must be a valid number")
+    .union([
+      z.string().regex(/^\d+$/, "Tag ID must be a valid number"),
+      z.number().int().positive(),
+    ])
     .transform(Number)
     .pipe(z.number().int().positive()),
 });
