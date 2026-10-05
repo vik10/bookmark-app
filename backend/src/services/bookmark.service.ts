@@ -1,12 +1,25 @@
 import { UpdateBookmarkType } from "./../repositories/bookmarks.type";
 import { CreateBookmarkType, QueryParamsType } from "../../../shared";
-import { bookmarkRepository } from "../repositories/index";
+import { bookmarkRepository, tagRepository } from "../repositories/index";
 import { createAppError } from "../utils";
 
 export const createBookmark = async (
-  data: CreateBookmarkType & { userId: string },
+  data: CreateBookmarkType & { userId: number },
 ) => {
-  const bookmark = await bookmarkRepository.insertBookmark(data);
+  const { userId } = data;
+  const tagIds = data.tagIds ?? [];
+  const existingTags = await tagRepository.getTags(userId);
+  const existingTagIds = existingTags.map((tag) => tag.id);
+  const existingTagIdsSet = new Set(existingTagIds);
+  const hasTagId = tagIds.every((tagId) => existingTagIdsSet.has(tagId));
+
+  if (!hasTagId) {
+    throw createAppError("One or more tags are invalid", 400);
+  }
+  const bookmark = await bookmarkRepository.insertBookmark({
+    ...data,
+    tagIds,
+  });
   return {
     message: "bookmark created successfully",
     data: { id: bookmark.id },
@@ -23,7 +36,7 @@ export const getBookmarksByUserId = async (
   };
 };
 
-export const getBookmarkByIdServic = async (id: string, userId: number) => {
+export const getBookmarkByIdServic = async (id: number, userId: number) => {
   const bookmark = await bookmarkRepository.getBookmarkById(id, userId);
   if (!bookmark) {
     throw createAppError("Bookmark not found", 404);
@@ -34,6 +47,16 @@ export const getBookmarkByIdServic = async (id: string, userId: number) => {
 };
 
 export const updateBookmark = async (data: UpdateBookmarkType) => {
+  const tagIds = data.tagIds ?? [];
+  const existingTags = await tagRepository.getTags(data.userId);
+  const existingTagIds = existingTags.map((tag) => tag.id);
+  const existingTagIdsSet = new Set(existingTagIds);
+  const hasTagId = tagIds.every((tagId) => existingTagIdsSet.has(tagId));
+
+  if (!hasTagId) {
+    throw createAppError("One or more tags are invalid", 400);
+  }
+
   const updatedBookmark = await bookmarkRepository.updateBookmark(data);
   if (!updatedBookmark) {
     throw createAppError("Bookmark not found", 404);
@@ -43,7 +66,7 @@ export const updateBookmark = async (data: UpdateBookmarkType) => {
   };
 };
 
-export const markBookmarkAsRead = async (id: string, userId: number) => {
+export const markBookmarkAsRead = async (id: number, userId: number) => {
   const updatedBookmark = await bookmarkRepository.markBookmarkAsRead(
     id,
     userId,
@@ -56,7 +79,7 @@ export const markBookmarkAsRead = async (id: string, userId: number) => {
   };
 };
 
-export const deleteBookmark = async (id: string, userId: number) => {
+export const deleteBookmark = async (id: number, userId: number) => {
   const isBookmarkDeleted = await bookmarkRepository.deleteBookmark(id, userId);
 
   if (!isBookmarkDeleted) {

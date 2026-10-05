@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { authService } from "../services/index";
 import { createAppError } from "../utils";
 import { userRepository } from "../repositories/index";
+import { getAuthenticatedUserId } from "../middleware";
 
 export const signup = async (req: Request, res: Response) => {
   const { firstName, lastName, password, email } = req.body;
@@ -30,8 +31,8 @@ export const logout = (req: Request, res: Response) => {
 };
 
 export const getCurrentUser = async (req: Request, res: Response) => {
-  const userId = req.session.userId;
-  const user = await userRepository.findUserById(Number(userId));
+  const userId = getAuthenticatedUserId(req);
+  const user = await userRepository.findUserById(userId);
   res.status(200).json({
     message: "User authenticated",
     data: {

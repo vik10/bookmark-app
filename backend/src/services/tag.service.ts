@@ -18,7 +18,7 @@ export const getTags = async (userId: number) => {
   };
 };
 
-export const updateTag = async (name: string, userId: number, id: string) => {
+export const updateTag = async (name: string, userId: number, id: number) => {
   const updatedTag = await tagRepository.updateTag(name, userId, id);
   if (!updatedTag) {
     throw createAppError("Tag not found", 404);
@@ -28,7 +28,7 @@ export const updateTag = async (name: string, userId: number, id: string) => {
   };
 };
 
-export const deleteTag = async (userId: number, id: string) => {
+export const deleteTag = async (userId: number, id: number) => {
   const isDeleted = await tagRepository.deleteTag(userId, id);
   if (!isDeleted) {
     throw createAppError("tag not found", 404);

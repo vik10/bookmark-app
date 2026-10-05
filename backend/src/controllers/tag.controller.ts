@@ -1,32 +1,34 @@
 import { Request, Response } from "express";
 import { tagService } from "../services";
+import { tagIdSchema } from "../../../shared/schemas/tag.schema";
+import { getAuthenticatedUserId } from "../middleware";
 
 export const createTag = async (req: Request, res: Response) => {
   const { name } = req.body;
-  const userId = req.session.userId;
-  const result = await tagService.createTag(name, Number(userId));
+  const userId = getAuthenticatedUserId(req);
+  const result = await tagService.createTag(name, userId);
   res.status(201).json(result);
 };
 
 export const getTags = async (req: Request, res: Response) => {
-  const userId = req.session.userId;
-  const result = await tagService.getTags(Number(userId));
+  const userId = getAuthenticatedUserId(req);
+  const result = await tagService.getTags(userId);
   res.status(200).json(result);
 };
 
 export const updateTag = async (req: Request, res: Response) => {
   const { name } = req.body;
-  const userId = req.session.userId;
-  const id = String(req.params.id);
+  const userId = getAuthenticatedUserId(req);
+  const { id } = tagIdSchema.parse(req.params);
 
-  const result = await tagService.updateTag(name, Number(userId), id);
+  const result = await tagService.updateTag(name, userId, id);
   res.status(200).json(result);
 };
 
 export const deleteTag = async (req: Request, res: Response) => {
-  const userId = req.session.userId;
-  const id = String(req.params.id);
+  const userId = getAuthenticatedUserId(req);
+  const { id } = tagIdSchema.parse(req.params);
 
-  await tagService.deleteTag(Number(userId), id);
+  await tagService.deleteTag(userId, id);
   res.status(204).send();
 };
