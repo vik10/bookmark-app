@@ -54,3 +54,18 @@ export const getTagsByBookmarkId = async (bookmarkId: number) => {
   );
   return result.rows;
 };
+
+export const getTagIdsByuserId = async (userId: number) => {
+  const result = await pool.query(
+    `SELECT id FROM
+     tags
+     WHERE 
+    user_id=$1`,
+    [userId],
+  );
+  return result.rows.map((tag) => tag.id);
+};
+
+// try {
+//   getTagIdsByuserId(1).then((data) => logger.info({ data }));
+// } catch {}

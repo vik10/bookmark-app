@@ -8,8 +8,7 @@ export const createBookmark = async (
 ) => {
   const { userId } = data;
   const tagIds = data.tagIds ?? [];
-  const existingTags = await tagRepository.getTags(userId);
-  const existingTagIds = existingTags.map((tag) => tag.id);
+  const existingTagIds = await tagRepository.getTagIdsByuserId(userId);
   const existingTagIdsSet = new Set(existingTagIds);
   const hasTagId = tagIds.every((tagId) => existingTagIdsSet.has(tagId));
 
@@ -48,8 +47,7 @@ export const getBookmarkByIdServic = async (id: number, userId: number) => {
 
 export const updateBookmark = async (data: UpdateBookmarkType) => {
   const tagIds = data.tagIds ?? [];
-  const existingTags = await tagRepository.getTags(data.userId);
-  const existingTagIds = existingTags.map((tag) => tag.id);
+  const existingTagIds = await tagRepository.getTagIdsByuserId(data.userId);
   const existingTagIdsSet = new Set(existingTagIds);
   const hasTagId = tagIds.every((tagId) => existingTagIdsSet.has(tagId));
 
