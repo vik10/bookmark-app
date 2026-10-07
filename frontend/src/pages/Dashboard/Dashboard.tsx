@@ -41,6 +41,10 @@ const Dashboard = () => {
     errors,
     isSubmitting,
     handleFormSubmit,
+    selectedTagIds,
+    handleTagIdsChange,
+    selectedTagFilterIds,
+    handleTagFilterChange,
   } = useDashboardController();
 
   return (
@@ -62,12 +66,15 @@ const Dashboard = () => {
         />
 
         <BookmarkFilters
+          tags={tags}
           searchQuery={searchQuery}
           sortBy={sortBy}
           sortOrder={sortOrder}
+          selectedTagFilterIds={selectedTagFilterIds}
           onSearchChange={handleSearchInputChange}
           onSortByChange={handleSortBySelectChange}
           onSortOrderChange={handleSortOrderSelectChange}
+          onTagFilterChange={handleTagFilterChange}
         />
 
         <BookmarkList
@@ -91,6 +98,9 @@ const Dashboard = () => {
         onSubmit={handleFormSubmit}
         register={register}
         errors={errors}
+        tags={tags}
+        selectedTagIds={selectedTagIds}
+        onTagIdsChange={handleTagIdsChange}
       />
     </>
   );

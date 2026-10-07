@@ -9,13 +9,16 @@ export type Bookmark = {
   created_at?: string;
   user_id?: number;
   is_read?: boolean | null;
+  tags: { id: number; name: string }[];
 };
 
 type BookmarkListResponse = {
   data: Bookmark[];
 };
 
-type BookmarkQueryParams = Partial<QueryParamsType>;
+type BookmarkQueryParams = Omit<Partial<QueryParamsType>, "tags"> & {
+  tags?: number[] | string;
+};
 
 export const bookmarkApi = api.injectEndpoints({
   endpoints: (builder) => ({

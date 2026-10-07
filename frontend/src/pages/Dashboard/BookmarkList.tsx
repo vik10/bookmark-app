@@ -3,6 +3,7 @@ import {
   Card,
   CardContent,
   CardHeader,
+  Chip,
   IconButton,
   Link,
   Pagination,
@@ -100,6 +101,24 @@ const BookmarkList = ({
               >
                 {bookmark.url}
               </Link>
+
+              {bookmark.tags?.length > 0 && (
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  useFlexGap
+                  sx={{ flexWrap: "wrap" }}
+                >
+                  {bookmark.tags.map((tag) => (
+                    <Chip
+                      key={tag.id}
+                      label={tag.name}
+                      size="small"
+                      variant="outlined"
+                    />
+                  ))}
+                </Stack>
+              )}
 
               <Typography variant="body2" color="text.secondary">
                 {bookmark.description ||

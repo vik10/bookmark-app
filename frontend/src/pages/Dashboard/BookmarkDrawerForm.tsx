@@ -1,8 +1,19 @@
-import { Button, Stack, TextField } from "@mui/material";
+import {
+  Button,
+  Chip,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  Stack,
+  TextField,
+} from "@mui/material";
+import type { SelectChangeEvent } from "@mui/material/Select";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import bookmarkJson from "../../../../bookmark.json";
 import type { CreateBookmarkType } from "../../../../shared";
 import { CommonDrawer } from "../../components";
+import type { Tag } from "../../api/tag-api";
 
 type BookmarkDrawerFormProps = {
   isEditing: boolean;
@@ -12,6 +23,9 @@ type BookmarkDrawerFormProps = {
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   register: UseFormRegister<CreateBookmarkType>;
   errors: FieldErrors<CreateBookmarkType>;
+  tags: Tag[];
+  selectedTagIds: number[];
+  onTagIdsChange: (event: SelectChangeEvent<number[]>) => void;
 };
 
 const BookmarkDrawerForm = ({
@@ -22,6 +36,9 @@ const BookmarkDrawerForm = ({
   onSubmit,
   register,
   errors,
+  tags,
+  selectedTagIds,
+  onTagIdsChange,
 }: BookmarkDrawerFormProps) => (
   <CommonDrawer
     title={
@@ -59,6 +76,38 @@ const BookmarkDrawerForm = ({
           error={!!errors.description}
           helperText={errors.description?.message}
         />
+
+        <FormControl fullWidth>
+          <InputLabel id="bookmark-tags-label">Tags</InputLabel>
+          <Select<number[]>
+            labelId="bookmark-tags-label"
+            label="Tags"
+            multiple
+            value={selectedTagIds}
+            onChange={onTagIdsChange}
+            renderValue={(selected) => (
+              <Stack
+                direction="row"
+                spacing={0.5}
+                useFlexGap
+                sx={{ flexWrap: "wrap" }}
+              >
+                {selected.map((tagId) => {
+                  const tag = tags.find((item) => item.id === tagId);
+                  return tag ? (
+                    <Chip key={tag.id} label={tag.name} size="small" />
+                  ) : null;
+                })}
+              </Stack>
+            )}
+          >
+            {tags.map((tag) => (
+              <MenuItem key={tag.id} value={tag.id}>
+                {tag.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
 
         <Stack direction="row" spacing={2} sx={{ justifyContent: "flex-end" }}>
           <Button variant="outlined" onClick={onClose}>

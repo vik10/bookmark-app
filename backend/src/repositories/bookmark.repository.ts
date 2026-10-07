@@ -4,7 +4,7 @@ import {
   CreateBookmarkType,
   QueryParamsType,
 } from "../../../shared";
-import { pool } from "../config";
+import { logger, pool } from "../config";
 import { UpdateBookmarkType } from "./bookmarks.type";
 
 export const insertBookmark = async (
@@ -34,7 +34,7 @@ export const getBookmarksByUserId = async (
   userId: number,
   queryParams: QueryParamsType,
 ) => {
-  const { sort = "", search = "", page, limit } = queryParams;
+  const { sort = "", search = "", page, limit, tags } = queryParams;
 
   const offset = (page - 1) * limit;
   const [sortBy, sortOrder = "desc"] = sort.split(":");
@@ -49,21 +49,30 @@ export const getBookmarksByUserId = async (
   const sortColumn = allowedSortColumns[sortBy] || "created_at";
   const order = sortOrder.toLowerCase() === "asc" ? "ASC" : "DESC";
   const searchPattern = `%${search.trim().toLowerCase()}%`;
+  logger.info({ tags }, "abbbc999");
 
-  const query = `SELECT
-                   *
-                 FROM bookmarks
-                 WHERE LOWER(title) LIKE $2
-                   AND user_id = $1
-                 ORDER BY ${sortColumn} ${order}
-                 LIMIT $3
-                 OFFSET $4`;
-  const bookmarksData = await pool.query(query, [
+  const conditions = ["LOWER(title) LIKE $2", "user_id = $1"];
+  const values: (string | number | number[])[] = [
     userId,
     searchPattern,
     limit,
     offset,
-  ]);
+  ];
+  if (tags && tags.length > 0) {
+    conditions.push("bookmark_tags.tag_id = ANY ($5)");
+    values.push(tags);
+  }
+
+  const query = `SELECT
+                   *
+                 FROM bookmarks
+                 INNER JOIN bookmark_tags
+                 ON bookmark_tags.bookmark_id = bookmarks.id
+                 WHERE ${conditions.join(" AND ")}
+                 ORDER BY ${sortColumn} ${order}
+                 LIMIT $3
+                 OFFSET $4`;
+  const bookmarksData = await pool.query(query, values);
 
   const result = await Promise.all(
     bookmarksData.rows.map((bookmark) =>
