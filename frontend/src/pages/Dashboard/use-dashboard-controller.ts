@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { ChangeEvent, MouseEvent } from "react";
+import type { MouseEvent } from "react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import type { SelectChangeEvent } from "@mui/material/Select";
 import {
   createBookmarkSchema,
@@ -22,6 +22,7 @@ import {
   useUpdateTagMutation,
   type Tag,
 } from "../../api/tag-api";
+import { useBookmarkFilters } from "./use-bookmark-filters";
 
 export const useDashboardController = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -30,17 +31,17 @@ export const useDashboardController = () => {
   );
   const [tagDraft, setTagDraft] = useState("");
   const [editingTagId, setEditingTagId] = useState<number | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<"title" | "created_at" | "url" | "id">(
-    "created_at",
-  );
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
-  const [page, setPage] = useState(1);
-  const limit = 10;
+  const filters = useBookmarkFilters();
 
   const form = useForm<CreateBookmarkType>({
     resolver: zodResolver(createBookmarkSchema),
+    defaultValues: { title: "", url: "", description: "", tagIds: [] },
   });
+  const selectedTagIds =
+    useWatch({
+      control: form.control,
+      name: "tagIds",
+    }) ?? [];
   const [createBookmark] = useCreateBookmarkMutation();
   const [updateBookmark] = useUpdateBookmarkMutation();
   const [markBookmarkAsRead] = useMarkBookmarkAsReadMutation();
@@ -48,13 +49,12 @@ export const useDashboardController = () => {
   const [createTag] = useCreateTagMutation();
   const [updateTag] = useUpdateTagMutation();
   const [deleteTag] = useDeleteTagMutation();
-  const { data, isLoading, isError } = useGetBookmarksQuery({
-    search: searchQuery,
-    sort: `${sortBy}:${sortOrder}`,
-    page,
-    limit,
-  });
-  const bookmarks = data?.data ?? [];
+  const {
+    currentData,
+    isFetching: isLoading,
+    isError,
+  } = useGetBookmarksQuery(filters.queryParams);
+  const bookmarks = currentData?.data ?? [];
   const {
     data: tagData,
     isLoading: isTagsLoading,
@@ -63,7 +63,7 @@ export const useDashboardController = () => {
   const tags = tagData?.data ?? [];
 
   const handleCreate = () => {
-    form.reset({ title: "", url: "", description: "" });
+    form.reset({ title: "", url: "", description: "", tagIds: [] });
     setEditingBookmarkId(null);
     setIsDrawerOpen(true);
   };
@@ -73,6 +73,7 @@ export const useDashboardController = () => {
       title: bookmark.title,
       url: bookmark.url,
       description: bookmark.description || "",
+      tagIds: bookmark.tags?.map((tag) => tag.id) ?? [],
     });
     setEditingBookmarkId(bookmark.id);
     setIsDrawerOpen(true);
@@ -87,8 +88,8 @@ export const useDashboardController = () => {
   const handleDelete = async (bookmarkId: number) => {
     await deleteBookmark(bookmarkId).unwrap();
 
-    if (page > 1 && bookmarks.length === 1) {
-      setPage((currentPage) => currentPage - 1);
+    if (filters.page > 1 && bookmarks.length === 1) {
+      filters.goToPreviousPage();
     }
   };
 
@@ -126,51 +127,6 @@ export const useDashboardController = () => {
     }
   };
 
-  const handleSearchChange = (value: string) => {
-    setSearchQuery(value);
-    setPage(1);
-  };
-
-  const handleSearchInputChange = (
-    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
-    handleSearchChange(event.target.value);
-  };
-
-  const handleSortByChange = (value: typeof sortBy) => {
-    setSortBy(value);
-    setPage(1);
-  };
-
-  const handleSortBySelectChange = (
-    event: SelectChangeEvent<typeof sortBy>,
-  ) => {
-    handleSortByChange(event.target.value as typeof sortBy);
-  };
-
-  const handleSortOrderChange = (value: typeof sortOrder) => {
-    setSortOrder(value);
-    setPage(1);
-  };
-
-  const handleSortOrderSelectChange = (
-    event: SelectChangeEvent<typeof sortOrder>,
-  ) => {
-    handleSortOrderChange(event.target.value as typeof sortOrder);
-  };
-
-  const handlePageChange = (nextPage: number) => {
-    setPage(nextPage);
-  };
-
-  const handlePaginationChange = (
-    _event: ChangeEvent<unknown>,
-    nextPage: number,
-  ) => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    handlePageChange(nextPage);
-  };
-
   const handleBookmarkVisit = async (
     bookmark: Bookmark,
     event: MouseEvent<HTMLAnchorElement>,
@@ -191,6 +147,14 @@ export const useDashboardController = () => {
   };
 
   const handleFormSubmit = form.handleSubmit(handleSubmit);
+  const handleTagIdsChange = (event: SelectChangeEvent<number[]>) => {
+    const value = event.target.value;
+    form.setValue(
+      "tagIds",
+      typeof value === "string" ? value.split(",").map(Number) : value,
+      { shouldDirty: true },
+    );
+  };
 
   return {
     bookmarks,
@@ -198,12 +162,8 @@ export const useDashboardController = () => {
     isError,
     isDrawerOpen,
     isEditing: editingBookmarkId !== null,
-    searchQuery,
-    sortBy,
-    sortOrder,
-    page,
-    limit,
-    hasNextPage: bookmarks.length === limit,
+    ...filters,
+    hasNextPage: bookmarks.length === filters.limit,
     handleCreate,
     handleEdit,
     handleCloseDrawer,
@@ -211,20 +171,14 @@ export const useDashboardController = () => {
     handleTagSubmit,
     handleTagEdit,
     handleTagDelete,
-    handleSearchChange,
-    handleSortByChange,
-    handleSortOrderChange,
-    handlePageChange,
     handleBookmarkVisit,
-    handleSearchInputChange,
-    handleSortBySelectChange,
-    handleSortOrderSelectChange,
-    handlePaginationChange,
     handleBookmarkSubmit: handleSubmit,
     register: form.register,
     errors: form.formState.errors,
     isSubmitting: form.formState.isSubmitting,
     handleFormSubmit,
+    selectedTagIds,
+    handleTagIdsChange,
     tags,
     isTagsLoading,
     isTagsError,

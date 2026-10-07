@@ -8,13 +8,13 @@ export const createBookmark = async (
 ) => {
   const { userId } = data;
   const tagIds = data.tagIds ?? [];
-  const existingTagIds = await tagRepository.getTagIdsByuserId(userId);
-  const existingTagIdsSet = new Set(existingTagIds);
-  const hasTagId = tagIds.every((tagId) => existingTagIdsSet.has(tagId));
 
-  if (!hasTagId) {
-    throw createAppError("One or more tags are invalid", 400);
+  if (tagIds && tagIds.length > 3) {
+    throw createAppError("Bookmark can be tagged with max 3 tags only.", 400);
   }
+
+  await checkInvalidTags(userId, tagIds);
+
   const bookmark = await bookmarkRepository.insertBookmark({
     ...data,
     tagIds,
@@ -29,6 +29,8 @@ export const getBookmarksByUserId = async (
   userId: number,
   query: QueryParamsType,
 ) => {
+  await checkInvalidTags(userId, query.tags);
+
   const result = await bookmarkRepository.getBookmarksByUserId(userId, query);
   return {
     data: result,
@@ -47,13 +49,12 @@ export const getBookmarkByIdServic = async (id: number, userId: number) => {
 
 export const updateBookmark = async (data: UpdateBookmarkType) => {
   const tagIds = data.tagIds ?? [];
-  const existingTagIds = await tagRepository.getTagIdsByuserId(data.userId);
-  const existingTagIdsSet = new Set(existingTagIds);
-  const hasTagId = tagIds.every((tagId) => existingTagIdsSet.has(tagId));
 
-  if (!hasTagId) {
-    throw createAppError("One or more tags are invalid", 400);
+  if (tagIds && tagIds.length > 3) {
+    throw createAppError("Bookmark can be tagged with max 3 tags only.", 400);
   }
+
+  await checkInvalidTags(data.userId, tagIds);
 
   const updatedBookmark = await bookmarkRepository.updateBookmark(data);
   if (!updatedBookmark) {
@@ -82,5 +83,19 @@ export const deleteBookmark = async (id: number, userId: number) => {
 
   if (!isBookmarkDeleted) {
     throw createAppError("Bookmark not found", 404);
+  }
+};
+
+const checkInvalidTags = async (userId: number, tagIds?: number[]) => {
+  if (!tagIds?.length) {
+    return;
+  }
+
+  const existingTagIds = await tagRepository.getTagIdsByuserId(userId);
+  const existingTagIdsSet = new Set(existingTagIds);
+  const hasTagId = tagIds.every((tagId) => existingTagIdsSet.has(tagId));
+
+  if (!hasTagId) {
+    throw createAppError("One or more tags are invalid", 400);
   }
 };
