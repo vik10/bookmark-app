@@ -1,11 +1,11 @@
 import { Request, Response } from "express";
-import { logger, pool } from "../config";
-import { bookmarkService } from "../services/index";
+import { logger, pool } from "../config/index.js";
+import { bookmarkService } from "../services/index.js";
 import {
   bookmarkIdSchema,
   bookmarkQuerySchema,
-} from "../../../shared/schemas/bookmark.schema";
-import { getAuthenticatedUserId } from "../middleware";
+} from "../../../shared/schemas/bookmark.schema.js";
+import { getAuthenticatedUserId } from "../middleware/index.js";
 
 export const testDatabaseConnection = async (
   _req: Request,
@@ -28,7 +28,7 @@ export const testDatabaseConnection = async (
     });
   }
 };
-
+console.log("testing docker live changes");
 export const createBookmark = async (req: Request, res: Response) => {
   const result = await bookmarkService.createBookmark({
     ...req.body,

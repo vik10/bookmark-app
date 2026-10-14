@@ -1,5 +1,5 @@
-import { tagRepository } from "../repositories";
-import { createAppError } from "../utils";
+import { tagRepository } from "../repositories/index.js";
+import { createAppError } from "../utils/index.js";
 
 export const createTag = async (name: string, userId: number) => {
   const tag = await tagRepository.insterTag(name, userId);

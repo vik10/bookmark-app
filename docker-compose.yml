@@ -1,0 +1,60 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bookmark_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: qazx
+      POSTGRES_DB: bookmark_app
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: bookmark_backend
+    restart: always
+    command: npm run dev
+    volumes:
+      # 1. Mount your local backend source code into /app/backend
+      - ./backend:/app/backend
+      # 2. Prevent Mac node_modules from overwriting container's Linux node_modules
+      - /app/backend/node_modules
+      # 3. Mount shared code so edits to shared models/types sync immediately
+      - ./shared:/app/shared
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      SESSION_COOKIE_SECURE: "false"
+      # Match your pool variables:
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: bookmark_app
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: qazx
+      SESSION_SECRET: 7f557a8e471e87292f0fa4018ef0f024b3380ba4b133662b7ec5f6b837976637f91018551c2d25813a1283232af913272623803ec12b6e71cbd9008eb351975e
+      DATABASE_URL: postgres://postgres:qazx@postgres:5432/bookmark_app
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: bookmark_frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

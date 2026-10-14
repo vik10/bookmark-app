@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import { tagService } from "../services";
-import { tagIdSchema } from "../../../shared/schemas/tag.schema";
-import { getAuthenticatedUserId } from "../middleware";
+import { tagService } from "../services/index.js";
+import { tagIdSchema } from "../../../shared/schemas/tag.schema.js";
+import { getAuthenticatedUserId } from "../middleware/index.js";
 
 export const createTag = async (req: Request, res: Response) => {
   const { name } = req.body;

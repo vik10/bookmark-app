@@ -1,5 +1,5 @@
 import z from "zod";
-import { bookmarkQuerySchema, createBookmarkSchema } from "../schemas";
+import { bookmarkQuerySchema, createBookmarkSchema } from "../schemas/index.js";
 
 export type CreateBookmarkType = z.infer<typeof createBookmarkSchema>;
 

@@ -1,4 +1,4 @@
-import { requireAuth, validate } from "./../middleware";
+import { requireAuth, validate } from "./../middleware/index.js";
 import { Router } from "express";
 import {
   createBookmark,
@@ -8,13 +8,13 @@ import {
   markBookmarkAsRead,
   testDatabaseConnection,
   updateBookmark,
-} from "../controllers";
+} from "../controllers/index.js";
 import {
   bookmarkIdSchema,
   bookmarkQuerySchema,
   createBookmarkSchema,
-} from "../../../shared/schemas/bookmark.schema";
-import { asyncHandler } from "../utils";
+} from "../../../shared/schemas/bookmark.schema.js";
+import { asyncHandler } from "../utils/index.js";
 
 const router = Router();
 

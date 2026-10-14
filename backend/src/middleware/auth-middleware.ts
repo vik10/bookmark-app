@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { createAppError } from "../utils";
+import { createAppError } from "../utils/index.js";
 
 export const getAuthenticatedUserId = (req: Request): number => {
   const userId = req.session?.userId;
