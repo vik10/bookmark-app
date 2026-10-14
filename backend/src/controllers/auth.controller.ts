@@ -1,8 +1,8 @@
 import { Request, Response } from "express";
-import { authService } from "../services/index";
-import { createAppError } from "../utils";
-import { userRepository } from "../repositories/index";
-import { getAuthenticatedUserId } from "../middleware";
+import { authService } from "../services/index.js";
+import { createAppError } from "../utils/index.js";
+import { userRepository } from "../repositories/index.js";
+import { getAuthenticatedUserId } from "../middleware/index.js";
 
 export const signup = async (req: Request, res: Response) => {
   const { firstName, lastName, password, email } = req.body;

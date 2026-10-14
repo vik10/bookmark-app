@@ -1,4 +1,4 @@
-import { pool } from "../config";
+import { pool } from "../config/index.js";
 
 export const insterTag = async (name: string, userId: number) => {
   const result = await pool.query(

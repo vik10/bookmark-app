@@ -3,9 +3,9 @@ import {
   BookmarkType,
   CreateBookmarkType,
   QueryParamsType,
-} from "../../../shared";
-import { logger, pool } from "../config";
-import { UpdateBookmarkType } from "./bookmarks.type";
+} from "../../../shared/index.js";
+import { pool } from "../config/index.js";
+import { UpdateBookmarkType } from "./bookmarks.type.js";
 
 export const insertBookmark = async (
   data: CreateBookmarkType & { userId: number },
@@ -49,7 +49,6 @@ export const getBookmarksByUserId = async (
   const sortColumn = allowedSortColumns[sortBy] || "created_at";
   const order = sortOrder.toLowerCase() === "asc" ? "ASC" : "DESC";
   const searchPattern = `%${search.trim().toLowerCase()}%`;
-  logger.info({ tags }, "abbbc999");
 
   const conditions = ["LOWER(title) LIKE $2", "user_id = $1"];
   const values: (string | number | number[])[] = [
@@ -59,15 +58,18 @@ export const getBookmarksByUserId = async (
     offset,
   ];
   if (tags && tags.length > 0) {
-    conditions.push("bookmark_tags.tag_id = ANY ($5)");
+    conditions.push(`EXISTS (
+      SELECT 1
+      FROM bookmark_tags
+      WHERE bookmark_tags.bookmark_id = bookmarks.id
+        AND bookmark_tags.tag_id = ANY ($5)
+    )`);
     values.push(tags);
   }
 
   const query = `SELECT
                    *
                  FROM bookmarks
-                 INNER JOIN bookmark_tags
-                 ON bookmark_tags.bookmark_id = bookmarks.id
                  WHERE ${conditions.join(" AND ")}
                  ORDER BY ${sortColumn} ${order}
                  LIMIT $3

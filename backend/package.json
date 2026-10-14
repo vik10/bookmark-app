@@ -31,7 +31,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
-    "@types/node": "^26.2.0",
+    "@types/node": "^22.15.30",
     "@types/pg": "^8.11.8",
     "@types/pino-http": "^5.8.4",
     "eslint": "^10.9.0",

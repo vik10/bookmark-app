@@ -5,7 +5,7 @@ import tagRoutes from "./routes/tag.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import pinoHttp from "pino-http";
 import { errorMiddleware } from "./middleware/index.js";
-import { logger, sessionMiddleware } from "./config";
+import { logger, sessionMiddleware } from "./config/index.js";
 import cors from "cors";
 
 dotenv.config();
@@ -24,7 +24,16 @@ app.use(
 app.use(express.json());
 
 //CORS
-app.use(cors({ origin: "http://localhost:5173", credentials: true }));
+app.use(
+  cors({
+    origin: [
+      "http://localhost",
+      "http://localhost:80",
+      "http://localhost:5173",
+    ],
+    credentials: true,
+  }),
+);
 
 // create sessions before routes
 app.use(sessionMiddleware);

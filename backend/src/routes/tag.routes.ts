@@ -1,11 +1,16 @@
 import { Router } from "express";
-import { requireAuth, validate } from "../middleware";
-import { asyncHandler } from "../utils";
-import { createTag, deleteTag, getTags, updateTag } from "../controllers";
+import { requireAuth, validate } from "../middleware/index.js";
+import { asyncHandler } from "../utils/index.js";
+import {
+  createTag,
+  deleteTag,
+  getTags,
+  updateTag,
+} from "../controllers/index.js";
 import {
   createTagSchema,
   tagIdSchema,
-} from "../../../shared/schemas/tag.schema";
+} from "../../../shared/schemas/tag.schema.js";
 
 const router = Router();
 
