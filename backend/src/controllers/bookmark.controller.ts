@@ -1,11 +1,11 @@
 import { Request, Response } from "express";
-import { logger, pool } from "../config/index.js";
-import { bookmarkService } from "../services/index.js";
+import { logger, pool } from "../config/index";
+import { bookmarkService } from "../services/index";
 import {
   bookmarkIdSchema,
   bookmarkQuerySchema,
-} from "../../../shared/schemas/bookmark.schema.js";
-import { getAuthenticatedUserId } from "../middleware/index.js";
+} from "../../../shared/schemas/bookmark.schema";
+import { getAuthenticatedUserId } from "../middleware/index";
 
 export const testDatabaseConnection = async (
   _req: Request,

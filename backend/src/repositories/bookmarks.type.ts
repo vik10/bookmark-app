@@ -1,4 +1,4 @@
-import { CreateBookmarkType } from "../../../shared/index.js";
+import { CreateBookmarkType } from "../../../shared/index";
 
 export interface UpdateBookmarkType extends Partial<CreateBookmarkType> {
   id: number;

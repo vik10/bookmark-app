@@ -1,11 +1,11 @@
 import express, { Express } from "express";
 import dotenv from "dotenv";
-import bookmarkRoutes from "./routes/bookmark.routes.js";
-import tagRoutes from "./routes/tag.routes.js";
-import authRoutes from "./routes/auth.routes.js";
+import bookmarkRoutes from "./routes/bookmark.routes";
+import tagRoutes from "./routes/tag.routes";
+import authRoutes from "./routes/auth.routes";
 import pinoHttp from "pino-http";
-import { errorMiddleware } from "./middleware/index.js";
-import { logger, sessionMiddleware } from "./config/index.js";
+import { errorMiddleware } from "./middleware/index";
+import { logger, sessionMiddleware } from "./config/index";
 import cors from "cors";
 
 dotenv.config();

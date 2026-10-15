@@ -1,3 +1,3 @@
-export * from "./auth.controller.js";
-export * from "./bookmark.controller.js";
-export * from "./tag.controller.js";
+export * from "./auth.controller";
+export * from "./bookmark.controller";
+export * from "./tag.controller";

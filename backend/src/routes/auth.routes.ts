@@ -1,11 +1,11 @@
 import { Router } from "express";
-import { getCurrentUser, login, logout, signup } from "../controllers/index.js";
-import { requireAuth, validate } from "../middleware/index.js";
+import { getCurrentUser, login, logout, signup } from "../controllers/index";
+import { requireAuth, validate } from "../middleware/index";
 import {
   loginSchema,
   signupSchema,
-} from "../../../shared/schemas/auth.schema.js";
-import { asyncHandler } from "../utils/index.js";
+} from "../../../shared/schemas/auth.schema";
+import { asyncHandler } from "../utils/index";
 
 const router = Router();
 

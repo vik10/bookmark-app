@@ -1,7 +1,7 @@
-import { UpdateBookmarkType } from "./../repositories/bookmarks.type.js";
-import { CreateBookmarkType, QueryParamsType } from "../../../shared/index.js";
-import { bookmarkRepository, tagRepository } from "../repositories/index.js";
-import { createAppError } from "../utils/index.js";
+import { UpdateBookmarkType } from "./../repositories/bookmarks.type";
+import { CreateBookmarkType, QueryParamsType } from "../../../shared/index";
+import { bookmarkRepository, tagRepository } from "../repositories/index";
+import { createAppError } from "../utils/index";
 
 export const createBookmark = async (
   data: CreateBookmarkType & { userId: number },

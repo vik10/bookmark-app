@@ -1,3 +1,3 @@
-export * from "./auth.types.js";
-export * from "./boomark.type.js";
-export * from "./tag.type.js";
+export * from "./auth.types";
+export * from "./boomark.type";
+export * from "./tag.type";

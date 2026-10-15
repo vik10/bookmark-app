@@ -1,4 +1,4 @@
-import { pool } from "../config/index.js";
+import { pool } from "../config/index";
 
 export const createUser = async (
   name: string,

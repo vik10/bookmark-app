@@ -3,9 +3,9 @@ import {
   BookmarkType,
   CreateBookmarkType,
   QueryParamsType,
-} from "../../../shared/index.js";
-import { pool } from "../config/index.js";
-import { UpdateBookmarkType } from "./bookmarks.type.js";
+} from "../../../shared/index";
+import { pool } from "../config/index";
+import { UpdateBookmarkType } from "./bookmarks.type";
 
 export const insertBookmark = async (
   data: CreateBookmarkType & { userId: number },
