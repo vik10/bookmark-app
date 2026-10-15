@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
-import { logger } from "../config/index.js";
-import { isCustomError } from "../utils/index.js";
+import { logger } from "../config/index";
+import { isCustomError } from "../utils/index";
 
 export const errorMiddleware = (
   error: unknown,

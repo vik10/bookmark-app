@@ -1,3 +1,3 @@
-export * as userRepository from "./user.repository.js";
-export * as bookmarkRepository from "./bookmark.repository.js";
-export * as tagRepository from "./tag.repository.js";
+export * as userRepository from "./user.repository";
+export * as bookmarkRepository from "./bookmark.repository";
+export * as tagRepository from "./tag.repository";

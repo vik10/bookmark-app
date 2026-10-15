@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { userRepository } from "../repositories/index.js";
-import { createAppError } from "../utils/index.js";
+import { userRepository } from "../repositories/index";
+import { createAppError } from "../utils/index";
 
 export const signupUser = async (
   fullName: string,

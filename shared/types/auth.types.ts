@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { signupSchema, loginSchema } from "../schemas/index.js";
+import { signupSchema, loginSchema } from "../schemas/index";
 
 export type SignupData = z.infer<typeof signupSchema>;
 

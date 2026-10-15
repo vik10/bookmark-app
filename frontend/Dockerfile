@@ -1,14 +1,16 @@
 # Step 1: Build the frontend
 FROM node:22-alpine AS builder
-WORKDIR /app/frontend
-COPY frontend/package*.json ./
-RUN npm install
-RUN ln -s /app/frontend/node_modules /app/node_modules
-COPY frontend/ ./
-COPY shared/ ../shared/
-COPY bookmark.json ../bookmark.json
-COPY tsconfig.base.json ../tsconfig.base.json
-RUN npm run build
+WORKDIR /app
+# Install the frontend and shared workspaces from the root lockfile
+COPY package.json package-lock.json ./
+COPY backend/package.json backend/
+COPY frontend/package.json frontend/
+COPY shared/package.json shared/
+RUN npm ci -w frontend -w shared
+COPY tsconfig.base.json bookmark.json ./
+COPY shared/ shared/
+COPY frontend/ frontend/
+RUN npm run build -w frontend
 
 # Step 2: Serve using Nginx
 FROM nginx:alpine

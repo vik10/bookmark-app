@@ -1,3 +1,3 @@
-export * from "./auth.schema.js";
-export * from "./bookmark.schema.js";
-export * from "./tag.schema.js";
+export * from "./auth.schema";
+export * from "./bookmark.schema";
+export * from "./tag.schema";
