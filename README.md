@@ -20,13 +20,10 @@ bookmark-app/
 
 ## Setup
 
-Install dependencies in both applications:
+The repository is an npm workspace containing `backend`, `frontend`, and `shared`.
+Install all workspace dependencies once from the repository root:
 
 ```bash
-cd frontend
-npm install
-
-cd ../backend
 npm install
 ```
 
