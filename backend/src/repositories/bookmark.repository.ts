@@ -19,7 +19,7 @@ export const insertBookmark = async (
      VALUES
        ($1, $2, $3, $4)
      RETURNING
-       *`,
+       id`,
     [title, url, description, userId],
   );
 
@@ -50,7 +50,7 @@ export const getBookmarksByUserId = async (
   const order = sortOrder.toLowerCase() === "asc" ? "ASC" : "DESC";
   const searchPattern = `%${search.trim().toLowerCase()}%`;
 
-  const conditions = ["LOWER(title) LIKE $2", "user_id = $1"];
+  const conditions = ["LOWER(title) LIKE $2", "b.user_id = $1"];
   const values: (string | number | number[])[] = [
     userId,
     searchPattern,
@@ -60,43 +60,71 @@ export const getBookmarksByUserId = async (
   if (tags && tags.length > 0) {
     conditions.push(`EXISTS (
       SELECT 1
-      FROM bookmark_tags
-      WHERE bookmark_tags.bookmark_id = bookmarks.id
-        AND bookmark_tags.tag_id = ANY ($5)
+      FROM bookmark_tags filter_bt
+      WHERE filter_bt.bookmark_id = b.id
+        AND filter_bt.tag_id = ANY ($5)
     )`);
     values.push(tags);
   }
 
-  const query = `SELECT
-                   *
-                 FROM bookmarks
-                 WHERE ${conditions.join(" AND ")}
-                 ORDER BY ${sortColumn} ${order}
-                 LIMIT $3
-                 OFFSET $4`;
+  const query = `
+                SELECT
+                  b.id AS bookmark_id,
+                  b.title,
+                  b.url,
+                  b.description,
+                  b.created_at,
+                  COALESCE(
+                    json_agg(
+                      json_build_object(
+                        'id', t.id,
+                        'name', t.name
+                      )
+                    ) FILTER (WHERE t.id IS NOT NULL),
+                    '[]'::json
+                  ) AS tags
+                FROM bookmarks b
+                LEFT JOIN bookmark_tags bt
+                  ON bt.bookmark_id = b.id
+                LEFT JOIN tags t
+                  ON t.id = bt.tag_id
+                WHERE ${conditions.join(" AND ")}
+                GROUP BY b.id
+                ORDER BY b.${sortColumn} ${order}
+                LIMIT $3
+                OFFSET $4
+               `;
   const bookmarksData = await pool.query(query, values);
 
-  const result = await Promise.all(
-    bookmarksData.rows.map((bookmark) =>
-      attachTagsToBookmark(bookmark, userId),
-    ),
-  );
-
-  return result;
+  return bookmarksData.rows;
 };
 
 export const getBookmarkById = async (id: number, userId: number) => {
   const query = `SELECT
-                   *
-                 FROM bookmarks
-                 WHERE id = $1
-                   AND user_id = $2`;
+                  b.id,
+                  b.title,
+                  b.url,
+                  b.description,
+                  COALESCE(
+                   json_agg(
+                      json_build_object(
+                          'id',t.id,
+                          'name',t.name
+                      )
+                    ) FILTER (WHERE t.id IS NOT NULL),
+                    '[]'::json
+                  ) AS tags 
+                 FROM bookmarks b
+                 LEFT JOIN bookmark_tags bt
+                  ON b.id = bt.bookmark_id
+                 LEFT JOIN tags t
+                  ON bt.tag_id = t.id
+                 WHERE b.id = $1
+                 AND b.user_id = $2
+                 GROUP BY b.id`;
   const result = await pool.query(query, [id, userId]);
 
-  const bookmark = result.rows[0]
-    ? attachTagsToBookmark(result.rows[0], userId)
-    : null;
-  return bookmark;
+  return result.rows[0];
 };
 
 export const updateBookmark = async (data: UpdateBookmarkType) => {
@@ -112,7 +140,7 @@ export const updateBookmark = async (data: UpdateBookmarkType) => {
                    WHERE id = $3
                      AND user_id = $4
                    RETURNING
-                     *`;
+                    id,title,url,description`;
 
     const updatedBookmarkData = await client.query(query, [
       title,
@@ -157,7 +185,7 @@ export const markBookmarkAsRead = async (id: number, userId: number) => {
                  WHERE id = $1
                    AND user_id = $2
                  RETURNING
-                   *`;
+                  id,is_read`;
   const result = await pool.query(query, [id, userId]);
   return result.rows[0];
 };
