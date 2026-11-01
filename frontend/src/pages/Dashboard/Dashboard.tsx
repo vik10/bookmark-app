@@ -1,5 +1,6 @@
 import { Stack } from "@mui/material";
 import BookmarkDrawerForm from "./BookmarkDrawerForm";
+import BulkBookmarkImportDialog from "./BulkBookmarkImportDialog";
 import BookmarkFilters from "./BookmarkFilters";
 import BookmarkList from "./BookmarkList";
 import DashboardHeader from "./DashboardHeader";
@@ -45,12 +46,13 @@ const Dashboard = () => {
     handleTagIdsChange,
     selectedTagFilterIds,
     handleTagFilterChange,
+    bulkImport,
   } = useDashboardController();
 
   return (
     <>
       <Stack spacing={3} sx={{ p: 3 }}>
-        <DashboardHeader onCreate={handleCreate} />
+        <DashboardHeader onCreate={handleCreate} onImport={bulkImport.open} />
 
         <TagPanel
           tags={tags}
@@ -101,6 +103,20 @@ const Dashboard = () => {
         tags={tags}
         selectedTagIds={selectedTagIds}
         onTagIdsChange={handleTagIdsChange}
+      />
+      <BulkBookmarkImportDialog
+        open={bulkImport.isOpen}
+        fileName={bulkImport.fileName}
+        rows={bulkImport.previewRows}
+        validCount={bulkImport.validCount}
+        invalidCount={bulkImport.invalidCount}
+        fileError={bulkImport.fileError}
+        uploadError={bulkImport.uploadError}
+        importedCount={bulkImport.importedCount}
+        isUploading={bulkImport.isUploading}
+        onFileChange={bulkImport.handleFileChange}
+        onImport={bulkImport.handleImport}
+        onClose={bulkImport.close}
       />
     </>
   );

@@ -33,6 +33,17 @@ export const bookmarkApi = api.injectEndpoints({
       }),
       invalidatesTags: ["Bookmarks"],
     }),
+    createBulkBookmarks: builder.mutation<
+      { data: { id: number }[] },
+      { bookmarks: CreateBookmarkType[] }
+    >({
+      query: (data) => ({
+        url: "/bookmarks/bulk",
+        method: "POST",
+        data,
+      }),
+      invalidatesTags: ["Bookmarks"],
+    }),
     updateBookmark: builder.mutation<
       { data: Bookmark },
       { id: number; data: CreateBookmarkType }
@@ -71,6 +82,7 @@ export const bookmarkApi = api.injectEndpoints({
 
 export const {
   useCreateBookmarkMutation,
+  useCreateBulkBookmarksMutation,
   useUpdateBookmarkMutation,
   useMarkBookmarkAsReadMutation,
   useDeleteBookmarkMutation,

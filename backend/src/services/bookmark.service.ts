@@ -25,6 +25,22 @@ export const createBookmark = async (
   };
 };
 
+export const createBulkBookmarks = async (
+  bookmarks: CreateBookmarkType[],
+  userId: number,
+) => {
+  if (bookmarks.length === 0) {
+    throw createAppError("invalid bookmark data", 400);
+  }
+  const result = await bookmarkRepository.insertBulkBookmarks(
+    bookmarks,
+    userId,
+  );
+  return {
+    data: result,
+  };
+};
+
 export const getBookmarksByUserId = async (
   userId: number,
   query: QueryParamsType,

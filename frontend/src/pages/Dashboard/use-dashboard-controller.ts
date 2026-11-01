@@ -23,6 +23,7 @@ import {
   type Tag,
 } from "../../api/tag-api";
 import { useBookmarkFilters } from "./use-bookmark-filters";
+import { useBulkBookmarkImportController } from "./use-bulk-bookmark-import-controller";
 
 export const useDashboardController = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -31,6 +32,7 @@ export const useDashboardController = () => {
   );
   const [tagDraft, setTagDraft] = useState("");
   const [editingTagId, setEditingTagId] = useState<number | null>(null);
+  const bulkImport = useBulkBookmarkImportController();
   const filters = useBookmarkFilters();
 
   const form = useForm<CreateBookmarkType>({
@@ -182,6 +184,7 @@ export const useDashboardController = () => {
     tags,
     isTagsLoading,
     isTagsError,
+    bulkImport,
     tagDraft,
     editingTagId,
     setTagDraft,

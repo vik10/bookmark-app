@@ -7,12 +7,13 @@ export const createBookmarkSchema = z.object({
   tagIds: z.array(z.number().int()).optional(),
 });
 
+export const createBulkBookmarkSchema = z.object({
+  bookmarks: z.array(createBookmarkSchema),
+});
+
 export const bookmarkIdSchema = z.object({
   id: z
-    .union([
-      z.string().regex(/^\d+$/, "Bookmark ID must be a valid number"),
-      z.number().int().positive(),
-    ])
+    .union([z.string().regex(/^\d+$/, "Bookmark ID must be a valid number")])
     .transform(Number)
     .pipe(z.number().int().positive()),
 });

@@ -2,6 +2,7 @@ import { requireAuth, validate } from "./../middleware/index";
 import { Router } from "express";
 import {
   createBookmark,
+  createBulkBookmarks,
   deleteBookmark,
   getBookmarkById,
   getBookmarksByUserId,
@@ -13,6 +14,7 @@ import {
   bookmarkIdSchema,
   bookmarkQuerySchema,
   createBookmarkSchema,
+  createBulkBookmarkSchema,
 } from "../../../shared/schemas/bookmark.schema";
 import { asyncHandler } from "../utils/index";
 
@@ -24,6 +26,13 @@ router.post(
   requireAuth,
   validate(createBookmarkSchema),
   asyncHandler(createBookmark),
+);
+
+router.post(
+  "/bulk",
+  requireAuth,
+  validate(createBulkBookmarkSchema),
+  asyncHandler(createBulkBookmarks),
 );
 
 router.get(

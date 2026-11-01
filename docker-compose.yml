@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
       POSTGRES_DB: ${DATABASE_NAME}
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -49,11 +49,20 @@ services:
   frontend:
     build:
       context: .
-      dockerfile: frontend/Dockerfile
+      dockerfile: frontend/Dockerfile.dev
     container_name: bookmark_frontend
     restart: always
+    command: npm run dev -w frontend -- --host 0.0.0.0
+    volumes:
+      - ./frontend:/app/frontend
+      - /app/frontend/node_modules
+      - ./bookmark.json:/app/bookmark.json:ro
+      - ./shared:/app/shared
+      - /app/shared/node_modules
+    environment:
+      VITE_API_BASE_URL: http://localhost:3000/api
     ports:
-      - "80:80"
+      - "5173:5173"
     depends_on:
       - backend
 
