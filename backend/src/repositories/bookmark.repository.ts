@@ -30,6 +30,32 @@ export const insertBookmark = async (
   return bookmark.rows[0];
 };
 
+export const insertBulkBookmarks = async (
+  bookmarks: CreateBookmarkType[],
+  userId: number,
+) => {
+  const queryValues: string[] = [];
+  const queryParams: unknown[] = [];
+  bookmarks.forEach((b, index) => {
+    const offSet = index * 4;
+    queryValues.push(
+      `($${offSet + 1}, $${offSet + 2}, $${offSet + 3}, $${offSet + 4})`,
+    );
+    queryParams.push(b.title, b.url, b.description ?? null, userId);
+  });
+  const query = `INSERT
+     INTO
+     bookmarks
+     (title, url, description, user_id)
+     VALUES
+     ${queryValues.join(", ")}
+     RETURNING
+     id
+    `;
+  const result = await pool.query(query, queryParams);
+  return result.rows;
+};
+
 export const getBookmarksByUserId = async (
   userId: number,
   queryParams: QueryParamsType,

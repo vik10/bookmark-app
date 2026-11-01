@@ -28,12 +28,20 @@ export const testDatabaseConnection = async (
     });
   }
 };
-console.log("testing docker live changes");
+
 export const createBookmark = async (req: Request, res: Response) => {
   const result = await bookmarkService.createBookmark({
     ...req.body,
     userId: getAuthenticatedUserId(req),
   });
+  res.status(201).json(result);
+};
+
+export const createBulkBookmarks = async (req: Request, res: Response) => {
+  const result = await bookmarkService.createBulkBookmarks(
+    req.body.bookmarks,
+    getAuthenticatedUserId(req),
+  );
   res.status(201).json(result);
 };
 
