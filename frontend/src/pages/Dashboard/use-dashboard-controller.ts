@@ -24,6 +24,7 @@ import {
 } from "../../api/tag-api";
 import { useBookmarkFilters } from "./use-bookmark-filters";
 import { useBulkBookmarkImportController } from "./use-bulk-bookmark-import-controller";
+import { useBulkBookmarkDeleteController } from "./use-bulk-bookmark-delete-controller";
 
 export const useDashboardController = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -57,6 +58,11 @@ export const useDashboardController = () => {
     isError,
   } = useGetBookmarksQuery(filters.queryParams);
   const bookmarks = currentData?.data ?? [];
+  const bulkDelete = useBulkBookmarkDeleteController(
+    bookmarks,
+    filters.page,
+    filters.goToPreviousPage,
+  );
   const {
     data: tagData,
     isLoading: isTagsLoading,
@@ -93,6 +99,41 @@ export const useDashboardController = () => {
     if (filters.page > 1 && bookmarks.length === 1) {
       filters.goToPreviousPage();
     }
+  };
+
+  const handleSearchInputChange = (
+    ...args: Parameters<typeof filters.handleSearchInputChange>
+  ) => {
+    bulkDelete.clearSelection();
+    filters.handleSearchInputChange(...args);
+  };
+
+  const handleSortBySelectChange = (
+    ...args: Parameters<typeof filters.handleSortBySelectChange>
+  ) => {
+    bulkDelete.clearSelection();
+    filters.handleSortBySelectChange(...args);
+  };
+
+  const handleSortOrderSelectChange = (
+    ...args: Parameters<typeof filters.handleSortOrderSelectChange>
+  ) => {
+    bulkDelete.clearSelection();
+    filters.handleSortOrderSelectChange(...args);
+  };
+
+  const handleTagFilterChange = (
+    ...args: Parameters<typeof filters.handleTagFilterChange>
+  ) => {
+    bulkDelete.clearSelection();
+    filters.handleTagFilterChange(...args);
+  };
+
+  const handlePaginationChange = (
+    ...args: Parameters<typeof filters.handlePaginationChange>
+  ) => {
+    bulkDelete.clearSelection();
+    filters.handlePaginationChange(...args);
   };
 
   const resetTagForm = () => {
@@ -165,11 +206,17 @@ export const useDashboardController = () => {
     isDrawerOpen,
     isEditing: editingBookmarkId !== null,
     ...filters,
+    handleSearchInputChange,
+    handleSortBySelectChange,
+    handleSortOrderSelectChange,
+    handleTagFilterChange,
+    handlePaginationChange,
     hasNextPage: bookmarks.length === filters.limit,
     handleCreate,
     handleEdit,
     handleCloseDrawer,
     handleDelete,
+    bulkDelete,
     handleTagSubmit,
     handleTagEdit,
     handleTagDelete,

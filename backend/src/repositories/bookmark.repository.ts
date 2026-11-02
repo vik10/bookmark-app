@@ -95,10 +95,11 @@ export const getBookmarksByUserId = async (
 
   const query = `
                 SELECT
-                  b.id AS bookmark_id,
+                  b.id,
                   b.title,
                   b.url,
                   b.description,
+                  b.is_read,
                   b.created_at,
                   COALESCE(
                     json_agg(
@@ -131,6 +132,7 @@ export const getBookmarkById = async (id: number, userId: number) => {
                   b.title,
                   b.url,
                   b.description,
+                  b.is_read,
                   COALESCE(
                    json_agg(
                       json_build_object(
@@ -265,5 +267,56 @@ const insertBookmarkTags = async (
     await client.query(query, params);
   } else {
     await pool.query(query, params);
+  }
+};
+
+export const deleteBulkReadBookmarksByIds = async (
+  bookmarkIds: number[],
+  userId: number,
+) => {
+  if (bookmarkIds.length === 0) {
+    return [];
+  }
+
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+    const bookmarks = await client.query(
+      `SELECT id
+       FROM bookmarks
+       WHERE id = ANY($1::int[])
+         AND user_id = $2
+         AND is_read = true
+       FOR UPDATE`,
+      [bookmarkIds, userId],
+    );
+
+    if (bookmarks.rows.length !== bookmarkIds.length) {
+      await client.query("ROLLBACK");
+      return [];
+    }
+
+    const { rows } = await client.query(
+      `DELETE FROM bookmarks
+       WHERE id = ANY($1::int[])
+         AND user_id = $2
+         AND is_read = true
+       RETURNING id`,
+      [bookmarkIds, userId],
+    );
+
+    if (rows.length !== bookmarkIds.length) {
+      await client.query("ROLLBACK");
+      return [];
+    }
+
+    await client.query("COMMIT");
+    return rows.map((row) => row.id);
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
   }
 };

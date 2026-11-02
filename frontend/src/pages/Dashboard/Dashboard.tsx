@@ -31,6 +31,7 @@ const Dashboard = () => {
     handleCloseDrawer,
     handleBookmarkVisit,
     handleDelete,
+    bulkDelete,
     handleTagSubmit,
     handleTagEdit,
     handleTagDelete,
@@ -85,10 +86,19 @@ const Dashboard = () => {
           isError={isError}
           page={page}
           hasNextPage={hasNextPage}
+          selectedBookmarkIds={bulkDelete.selectedBookmarkIds}
+          isBulkDeleting={bulkDelete.isDeleting}
+          isBulkDeleteConfirmOpen={bulkDelete.isConfirmOpen}
+          bulkDeleteError={bulkDelete.error}
           onEdit={handleEdit}
           onDelete={handleDelete}
           onVisit={handleBookmarkVisit}
           onPageChange={handlePaginationChange}
+          onToggleSelection={bulkDelete.toggleSelection}
+          onSelectAllRead={bulkDelete.toggleSelectAllRead}
+          onOpenBulkDeleteConfirm={() => bulkDelete.setIsConfirmOpen(true)}
+          onCloseBulkDeleteConfirm={() => bulkDelete.setIsConfirmOpen(false)}
+          onConfirmBulkDelete={bulkDelete.confirmDelete}
         />
       </Stack>
 

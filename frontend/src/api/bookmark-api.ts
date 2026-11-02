@@ -69,6 +69,17 @@ export const bookmarkApi = api.injectEndpoints({
       }),
       invalidatesTags: ["Bookmarks"],
     }),
+    deleteBulkReadBookmarks: builder.mutation<
+      { data: number[] },
+      { bookmarkIds: number[] }
+    >({
+      query: (data) => ({
+        url: "/bookmarks/bulk",
+        method: "DELETE",
+        data,
+      }),
+      invalidatesTags: ["Bookmarks"],
+    }),
     getBookmarks: builder.query<BookmarkListResponse, BookmarkQueryParams>({
       query: (params = {}) => ({
         url: "/bookmarks",
@@ -86,5 +97,6 @@ export const {
   useUpdateBookmarkMutation,
   useMarkBookmarkAsReadMutation,
   useDeleteBookmarkMutation,
+  useDeleteBulkReadBookmarksMutation,
   useGetBookmarksQuery,
 } = bookmarkApi;

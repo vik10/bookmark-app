@@ -1,9 +1,16 @@
 import {
+  Alert,
   Button,
   Card,
   CardContent,
   CardHeader,
   Chip,
+  Checkbox,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
   IconButton,
   Link,
   Pagination,
@@ -20,6 +27,10 @@ type BookmarkListProps = {
   isError: boolean;
   page: number;
   hasNextPage: boolean;
+  selectedBookmarkIds: number[];
+  isBulkDeleting: boolean;
+  isBulkDeleteConfirmOpen: boolean;
+  bulkDeleteError: string;
   onEdit: (bookmark: Bookmark) => void;
   onDelete: (id: number) => Promise<void>;
   onVisit: (
@@ -27,6 +38,11 @@ type BookmarkListProps = {
     event: React.MouseEvent<HTMLAnchorElement>,
   ) => void;
   onPageChange: (_event: React.ChangeEvent<unknown>, nextPage: number) => void;
+  onToggleSelection: (id: number) => void;
+  onSelectAllRead: () => void;
+  onOpenBulkDeleteConfirm: () => void;
+  onCloseBulkDeleteConfirm: () => void;
+  onConfirmBulkDelete: () => void;
 };
 
 const BookmarkList = ({
@@ -35,10 +51,19 @@ const BookmarkList = ({
   isError,
   page,
   hasNextPage,
+  selectedBookmarkIds,
+  isBulkDeleting,
+  isBulkDeleteConfirmOpen,
+  bulkDeleteError,
   onEdit,
   onDelete,
   onVisit,
   onPageChange,
+  onToggleSelection,
+  onSelectAllRead,
+  onOpenBulkDeleteConfirm,
+  onCloseBulkDeleteConfirm,
+  onConfirmBulkDelete,
 }: BookmarkListProps) => (
   <>
     {isLoading && <Typography>{bookmarkJson.bookmark_loading}</Typography>}
@@ -50,6 +75,34 @@ const BookmarkList = ({
     <p>
       {bookmarkJson.bookmark_count_total} {bookmarks.length}
     </p>
+
+    {bookmarks.some((bookmark) => bookmark.is_read) && (
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        sx={{ alignItems: { xs: "stretch", sm: "center" } }}
+        spacing={1}
+      >
+        <Button size="small" onClick={onSelectAllRead}>
+          {bookmarkJson.bulk_delete_select_read}
+        </Button>
+        <Typography variant="body2" color="text.secondary">
+          {bookmarkJson.bulk_delete_selected.replace(
+            "{count}",
+            String(selectedBookmarkIds.length),
+          )}
+        </Typography>
+        <Button
+          color="error"
+          variant="contained"
+          startIcon={<DeleteIcon />}
+          disabled={selectedBookmarkIds.length === 0 || isBulkDeleting}
+          onClick={onOpenBulkDeleteConfirm}
+        >
+          {bookmarkJson.bulk_delete_action}
+        </Button>
+      </Stack>
+    )}
+    {bulkDeleteError && <Alert severity="error">{bulkDeleteError}</Alert>}
 
     {!isLoading && bookmarks.length === 0 && (
       <Typography variant="body1" color="text.secondary">
@@ -78,6 +131,13 @@ const BookmarkList = ({
             }
             action={
               <Stack direction="row" spacing={1}>
+                <Checkbox
+                  size="small"
+                  checked={selectedBookmarkIds.includes(bookmark.id)}
+                  disabled={!bookmark.is_read || isBulkDeleting}
+                  onChange={() => onToggleSelection(bookmark.id)}
+                  aria-label={`${bookmarkJson.bulk_delete_select} ${bookmark.title}`}
+                />
                 <Button size="small" onClick={() => onEdit(bookmark)}>
                   {bookmarkJson.bookmark_action_edit}
                 </Button>
@@ -139,6 +199,32 @@ const BookmarkList = ({
         />
       </Stack>
     )}
+    <Dialog open={isBulkDeleteConfirmOpen} onClose={onCloseBulkDeleteConfirm}>
+      <DialogTitle>{bookmarkJson.bulk_delete_confirm_title}</DialogTitle>
+      <DialogContent>
+        <DialogContentText>
+          {bookmarkJson.bulk_delete_confirm_message.replace(
+            "{count}",
+            String(selectedBookmarkIds.length),
+          )}
+        </DialogContentText>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onCloseBulkDeleteConfirm} disabled={isBulkDeleting}>
+          {bookmarkJson.bookmark_action_cancel}
+        </Button>
+        <Button
+          color="error"
+          variant="contained"
+          onClick={onConfirmBulkDelete}
+          disabled={isBulkDeleting}
+        >
+          {isBulkDeleting
+            ? bookmarkJson.bulk_delete_deleting
+            : bookmarkJson.bulk_delete_action}
+        </Button>
+      </DialogActions>
+    </Dialog>
   </>
 );
 

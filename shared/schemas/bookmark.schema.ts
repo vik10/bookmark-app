@@ -11,6 +11,13 @@ export const createBulkBookmarkSchema = z.object({
   bookmarks: z.array(createBookmarkSchema),
 });
 
+export const deleteBulkBookmarksSchema = z.object({
+  bookmarkIds: z
+    .array(z.number().int().positive())
+    .min(1, "Select at least one bookmark")
+    .refine((ids) => new Set(ids).size === ids.length, "Bookmark IDs must be unique"),
+});
+
 export const bookmarkIdSchema = z.object({
   id: z
     .union([z.string().regex(/^\d+$/, "Bookmark ID must be a valid number")])
