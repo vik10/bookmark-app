@@ -115,3 +115,23 @@ const checkInvalidTags = async (userId: number, tagIds?: number[]) => {
     throw createAppError("One or more tags are invalid", 400);
   }
 };
+
+export const deleteBulkBookmarks = async (
+  bookmarkIds: number[],
+  userId: number,
+) => {
+  if (bookmarkIds.length === 0) {
+    throw createAppError("Bookmark IDs cannot be empty", 400);
+  }
+  const deletedBookmarks =
+    await bookmarkRepository.deleteBulkReadBookmarksByIds(bookmarkIds, userId);
+  if (deletedBookmarks.length !== bookmarkIds.length) {
+    throw createAppError(
+      "One or more bookmarks were not found or are not read",
+      404,
+    );
+  }
+  return {
+    data: deletedBookmarks,
+  };
+};

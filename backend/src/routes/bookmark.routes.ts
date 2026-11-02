@@ -4,6 +4,7 @@ import {
   createBookmark,
   createBulkBookmarks,
   deleteBookmark,
+  deleteBulkBookmarks,
   getBookmarkById,
   getBookmarksByUserId,
   markBookmarkAsRead,
@@ -15,6 +16,7 @@ import {
   bookmarkQuerySchema,
   createBookmarkSchema,
   createBulkBookmarkSchema,
+  deleteBulkBookmarksSchema,
 } from "../../../shared/schemas/bookmark.schema";
 import { asyncHandler } from "../utils/index";
 
@@ -62,6 +64,13 @@ router.put(
   requireAuth,
   validate(bookmarkIdSchema, "params"),
   asyncHandler(markBookmarkAsRead),
+);
+
+router.delete(
+  "/bulk",
+  requireAuth,
+  validate(deleteBulkBookmarksSchema),
+  asyncHandler(deleteBulkBookmarks),
 );
 
 router.delete(

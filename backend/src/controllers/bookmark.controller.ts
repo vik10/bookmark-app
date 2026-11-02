@@ -89,3 +89,10 @@ export const deleteBookmark = async (req: Request, res: Response) => {
   await bookmarkService.deleteBookmark(id, userId);
   res.status(204).send();
 };
+
+export const deleteBulkBookmarks = async (req: Request, res: Response) => {
+  const userId = getAuthenticatedUserId(req);
+  const { bookmarkIds } = req.body;
+  const result = await bookmarkService.deleteBulkBookmarks(bookmarkIds, userId);
+  res.status(200).json(result);
+};
