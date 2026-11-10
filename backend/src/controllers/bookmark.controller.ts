@@ -1,10 +1,7 @@
 import { Request, Response } from "express";
 import { logger, pool } from "../config/index";
 import { bookmarkService } from "../services/index";
-import {
-  bookmarkIdSchema,
-  bookmarkQuerySchema,
-} from "../../../shared/schemas/bookmark.schema";
+import { bookmarkQuerySchema } from "../../../shared/schemas/bookmark.schema";
 import { getAuthenticatedUserId } from "../middleware/index";
 
 export const testDatabaseConnection = async (
@@ -54,7 +51,7 @@ export const getBookmarksByUserId = async (req: Request, res: Response) => {
 
 export const getBookmarkById = async (req: Request, res: Response) => {
   const userId = getAuthenticatedUserId(req);
-  const { id } = bookmarkIdSchema.parse(req.params);
+  const id = Number(req.params.id);
 
   const bookmark = await bookmarkService.getBookmarkByIdServic(id, userId);
   res.status(200).json(bookmark);
@@ -64,7 +61,7 @@ export const updateBookmark = async (req: Request, res: Response) => {
   const userId = getAuthenticatedUserId(req);
 
   const { title, url, tagIds } = req.body;
-  const { id } = bookmarkIdSchema.parse(req.params);
+  const id = Number(req.params.id);
   const updatedBookmark = await bookmarkService.updateBookmark({
     title,
     url,
@@ -77,14 +74,14 @@ export const updateBookmark = async (req: Request, res: Response) => {
 
 export const markBookmarkAsRead = async (req: Request, res: Response) => {
   const userId = getAuthenticatedUserId(req);
-  const { id } = bookmarkIdSchema.parse(req.params);
+  const id = Number(req.params.id);
   const updatedBookmark = await bookmarkService.markBookmarkAsRead(id, userId);
   res.status(200).json(updatedBookmark);
 };
 
 export const deleteBookmark = async (req: Request, res: Response) => {
   const userId = getAuthenticatedUserId(req);
-  const { id } = bookmarkIdSchema.parse(req.params);
+  const id = Number(req.params.id);
 
   await bookmarkService.deleteBookmark(id, userId);
   res.status(204).send();
