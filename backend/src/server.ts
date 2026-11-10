@@ -1,6 +1,7 @@
 import express, { Express } from "express";
 import dotenv from "dotenv";
 import bookmarkRoutes from "./routes/bookmark.routes";
+import shareRoutes from "./routes/share.router";
 import tagRoutes from "./routes/tag.routes";
 import authRoutes from "./routes/auth.routes";
 import pinoHttp from "pino-http";
@@ -41,6 +42,7 @@ app.use(sessionMiddleware);
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/bookmarks", bookmarkRoutes);
+app.use("/api/bookmarks", shareRoutes);
 app.use("/api/tags", tagRoutes);
 
 // Error middleware should come in the end of all routes
