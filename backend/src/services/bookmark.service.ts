@@ -65,12 +65,23 @@ export const getBookmarkByIdServic = async (id: number, userId: number) => {
 
 export const updateBookmark = async (data: UpdateBookmarkType) => {
   const tagIds = data.tagIds ?? [];
+  const { id, userId } = data;
+
+  const bookmark = await bookmarkRepository.getBookmarkById(id, userId);
+
+  if (!bookmark) {
+    throw createAppError("Bookmark not found", 404);
+  }
+
+  if (!bookmark.is_owner) {
+    throw createAppError("Don't have permission to edit", 403);
+  }
 
   if (tagIds && tagIds.length > 3) {
     throw createAppError("Bookmark can be tagged with max 3 tags only.", 400);
   }
 
-  await checkInvalidTags(data.userId, tagIds);
+  await checkInvalidTags(userId, tagIds);
 
   const updatedBookmark = await bookmarkRepository.updateBookmark(data);
   if (!updatedBookmark) {
@@ -95,6 +106,16 @@ export const markBookmarkAsRead = async (id: number, userId: number) => {
 };
 
 export const deleteBookmark = async (id: number, userId: number) => {
+  const bookmark = await bookmarkRepository.getBookmarkById(id, userId);
+
+  if (!bookmark) {
+    throw createAppError("Bookmark not found", 404);
+  }
+
+  if (!bookmark.is_owner) {
+    throw createAppError("Don't have permission to delete", 403);
+  }
+
   const isBookmarkDeleted = await bookmarkRepository.deleteBookmark(id, userId);
 
   if (!isBookmarkDeleted) {

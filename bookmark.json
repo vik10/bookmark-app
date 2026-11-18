@@ -32,7 +32,11 @@
   "bookmark_loading": "Loading bookmarks...",
   "bookmark_no_results": "No bookmarks found.",
   "bookmark_search_label": "Search bookmarks",
+  "bookmark_shared_by": "Shared by {name}",
+  "bookmark_shared_from": "Shared with you by {name}",
+  "bookmark_shared_with_you": "Shared with you",
   "bookmark_unable_to_load": "Unable to load bookmarks.",
+  "bookmark_edit_owner_only": "Only the owner can edit this bookmark.",
   "bulk_delete_action": "Delete selected",
   "bulk_delete_confirm_message": "Delete {count} selected read bookmarks? This cannot be undone.",
   "bulk_delete_confirm_title": "Confirm bulk delete",
@@ -62,5 +66,11 @@
   "signup_first_name_label": "First Name",
   "signup_last_name_label": "Last Name",
   "signup_success_message": "Signup successful! Login now...",
+  "share_action": "Share bookmark",
+  "share_dialog_title": "Share bookmark",
+  "share_email_helper": "Enter the recipient's account email address.",
+  "share_email_label": "Recipient email",
+  "share_submit": "Share",
+  "share_submitting": "Sharing...",
   "user_brand_name": "My BookMark"
 }
