@@ -9,6 +9,8 @@ export type Bookmark = {
   created_at?: string;
   user_id?: number;
   is_read?: boolean | null;
+  is_owner: boolean;
+  owner?: { name: string; email: string } | null;
   tags: { id: number; name: string }[];
 };
 
@@ -41,6 +43,17 @@ export const bookmarkApi = api.injectEndpoints({
         url: "/bookmarks/bulk",
         method: "POST",
         data,
+      }),
+      invalidatesTags: ["Bookmarks"],
+    }),
+    shareBookmark: builder.mutation<
+      { message: string },
+      { id: number; email: string }
+    >({
+      query: ({ id, email }) => ({
+        url: `/bookmarks/${id}/share`,
+        method: "POST",
+        data: { email },
       }),
       invalidatesTags: ["Bookmarks"],
     }),
@@ -94,6 +107,7 @@ export const bookmarkApi = api.injectEndpoints({
 export const {
   useCreateBookmarkMutation,
   useCreateBulkBookmarksMutation,
+  useShareBookmarkMutation,
   useUpdateBookmarkMutation,
   useMarkBookmarkAsReadMutation,
   useDeleteBookmarkMutation,

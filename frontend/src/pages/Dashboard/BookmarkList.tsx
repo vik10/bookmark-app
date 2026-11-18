@@ -1,18 +1,11 @@
 import {
   Alert,
   Button,
-  Card,
-  CardContent,
-  CardHeader,
-  Chip,
-  Checkbox,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
-  IconButton,
-  Link,
   Pagination,
   Stack,
   Typography,
@@ -20,6 +13,7 @@ import {
 import DeleteIcon from "@mui/icons-material/Delete";
 import bookmarkJson from "../../../../bookmark.json";
 import type { Bookmark } from "../../api/bookmark-api";
+import BookmarkListItem from "./BookmarkListItem";
 
 type BookmarkListProps = {
   bookmarks: Bookmark[];
@@ -31,6 +25,7 @@ type BookmarkListProps = {
   isBulkDeleting: boolean;
   isBulkDeleteConfirmOpen: boolean;
   bulkDeleteError: string;
+  onShare: (bookmarkId: number) => void;
   onEdit: (bookmark: Bookmark) => void;
   onDelete: (id: number) => Promise<void>;
   onVisit: (
@@ -55,6 +50,7 @@ const BookmarkList = ({
   isBulkDeleting,
   isBulkDeleteConfirmOpen,
   bulkDeleteError,
+  onShare,
   onEdit,
   onDelete,
   onVisit,
@@ -112,81 +108,17 @@ const BookmarkList = ({
 
     <Stack spacing={2}>
       {bookmarks.map((bookmark) => (
-        <Card
+        <BookmarkListItem
           key={bookmark.id}
-          variant="outlined"
-          sx={
-            bookmark.is_read
-              ? {
-                  borderColor: "success.light",
-                  backgroundColor: "rgba(46, 125, 50, 0.06)",
-                }
-              : undefined
-          }
-        >
-          <CardHeader
-            title={bookmark.title}
-            subheader={
-              bookmark.created_at || bookmarkJson.bookmark_card_recently_added
-            }
-            action={
-              <Stack direction="row" spacing={1}>
-                <Checkbox
-                  size="small"
-                  checked={selectedBookmarkIds.includes(bookmark.id)}
-                  disabled={!bookmark.is_read || isBulkDeleting}
-                  onChange={() => onToggleSelection(bookmark.id)}
-                  aria-label={`${bookmarkJson.bulk_delete_select} ${bookmark.title}`}
-                />
-                <Button size="small" onClick={() => onEdit(bookmark)}>
-                  {bookmarkJson.bookmark_action_edit}
-                </Button>
-                <IconButton
-                  aria-label={`${bookmarkJson.bookmark_action_delete} ${bookmark.title}`}
-                  onClick={() => void onDelete(bookmark.id)}
-                  color="error"
-                >
-                  <DeleteIcon />
-                </IconButton>
-              </Stack>
-            }
-          />
-          <CardContent>
-            <Stack spacing={1}>
-              <Link
-                href={bookmark.url}
-                underline="hover"
-                onClick={(event) => onVisit(bookmark, event)}
-                color={bookmark.is_read ? "success.dark" : "primary"}
-              >
-                {bookmark.url}
-              </Link>
-
-              {bookmark.tags?.length > 0 && (
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  useFlexGap
-                  sx={{ flexWrap: "wrap" }}
-                >
-                  {bookmark.tags.map((tag) => (
-                    <Chip
-                      key={tag.id}
-                      label={tag.name}
-                      size="small"
-                      variant="outlined"
-                    />
-                  ))}
-                </Stack>
-              )}
-
-              <Typography variant="body2" color="text.secondary">
-                {bookmark.description ||
-                  bookmarkJson.bookmark_card_description_empty}
-              </Typography>
-            </Stack>
-          </CardContent>
-        </Card>
+          bookmark={bookmark}
+          isSelected={selectedBookmarkIds.includes(bookmark.id)}
+          isBulkDeleting={isBulkDeleting}
+          onSelectionChange={() => onToggleSelection(bookmark.id)}
+          onEdit={() => onEdit(bookmark)}
+          onDelete={() => void onDelete(bookmark.id)}
+          onVisit={(event) => onVisit(bookmark, event)}
+          onShare={() => onShare(bookmark.id)}
+        />
       ))}
     </Stack>
 

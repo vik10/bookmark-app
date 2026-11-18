@@ -25,6 +25,7 @@ import {
 import { useBookmarkFilters } from "./use-bookmark-filters";
 import { useBulkBookmarkImportController } from "./use-bulk-bookmark-import-controller";
 import { useBulkBookmarkDeleteController } from "./use-bulk-bookmark-delete-controller";
+import { useShareBookmarkController } from "./use-share-bookmark-controller";
 
 export const useDashboardController = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -34,6 +35,7 @@ export const useDashboardController = () => {
   const [tagDraft, setTagDraft] = useState("");
   const [editingTagId, setEditingTagId] = useState<number | null>(null);
   const bulkImport = useBulkBookmarkImportController();
+  const share = useShareBookmarkController();
   const filters = useBookmarkFilters();
 
   const form = useForm<CreateBookmarkType>({
@@ -232,6 +234,7 @@ export const useDashboardController = () => {
     isTagsLoading,
     isTagsError,
     bulkImport,
+    share,
     tagDraft,
     editingTagId,
     setTagDraft,

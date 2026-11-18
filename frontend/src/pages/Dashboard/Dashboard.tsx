@@ -1,6 +1,7 @@
 import { Stack } from "@mui/material";
 import BookmarkDrawerForm from "./BookmarkDrawerForm";
 import BulkBookmarkImportDialog from "./BulkBookmarkImportDialog";
+import ShareBookmarkDialog from "./ShareBookmarkDialog";
 import BookmarkFilters from "./BookmarkFilters";
 import BookmarkList from "./BookmarkList";
 import DashboardHeader from "./DashboardHeader";
@@ -48,6 +49,7 @@ const Dashboard = () => {
     selectedTagFilterIds,
     handleTagFilterChange,
     bulkImport,
+    share,
   } = useDashboardController();
 
   return (
@@ -90,6 +92,7 @@ const Dashboard = () => {
           isBulkDeleting={bulkDelete.isDeleting}
           isBulkDeleteConfirmOpen={bulkDelete.isConfirmOpen}
           bulkDeleteError={bulkDelete.error}
+          onShare={share.open}
           onEdit={handleEdit}
           onDelete={handleDelete}
           onVisit={handleBookmarkVisit}
@@ -127,6 +130,17 @@ const Dashboard = () => {
         onFileChange={bulkImport.handleFileChange}
         onImport={bulkImport.handleImport}
         onClose={bulkImport.close}
+      />
+      <ShareBookmarkDialog
+        open={share.isOpen}
+        email={share.email}
+        emailError={share.emailError}
+        requestError={share.requestError}
+        successMessage={share.successMessage}
+        isLoading={share.isLoading}
+        onEmailChange={share.setEmail}
+        onSubmit={share.submit}
+        onClose={share.close}
       />
     </>
   );

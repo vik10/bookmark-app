@@ -76,7 +76,10 @@ export const getBookmarksByUserId = async (
   const order = sortOrder.toLowerCase() === "asc" ? "ASC" : "DESC";
   const searchPattern = `%${search.trim().toLowerCase()}%`;
 
-  const conditions = ["LOWER(title) LIKE $2", "b.user_id = $1"];
+  const conditions = [
+    "LOWER(title) LIKE $2",
+    "(b.user_id = $1 OR bs.shared_with_user_id = $1)",
+  ];
   const values: (string | number | number[])[] = [
     userId,
     searchPattern,
@@ -101,12 +104,27 @@ export const getBookmarksByUserId = async (
                   b.description,
                   b.is_read,
                   b.created_at,
+                  CASE 
+                    WHEN b.user_id = $1 
+                    THEN true
+                    ELSE false
+                    END AS is_owner,
+                  CASE
+                    WHEN b.user_id = $1
+                    THEN NULL
+                    ELSE
+                      json_build_object(
+                        'name', u.name,
+                        'email', u.email
+                      )
+                    END AS owner,
                   COALESCE(
                     json_agg(
-                      json_build_object(
+                      DISTINCT  jsonb_build_object(
                         'id', t.id,
                         'name', t.name
                       )
+
                     ) FILTER (WHERE t.id IS NOT NULL),
                     '[]'::json
                   ) AS tags
@@ -115,8 +133,12 @@ export const getBookmarksByUserId = async (
                   ON bt.bookmark_id = b.id
                 LEFT JOIN tags t
                   ON t.id = bt.tag_id
-                WHERE ${conditions.join(" AND ")}
-                GROUP BY b.id
+                LEFT JOIN bookmark_shares bs
+                  ON b.id = bs.bookmark_id
+                LEFT JOIN users u
+                  ON u.id = b.user_id
+                WHERE ${conditions.join(" AND ")} 
+                GROUP BY b.id, u.name, u.email
                 ORDER BY b.${sortColumn} ${order}
                 LIMIT $3
                 OFFSET $4
@@ -133,6 +155,11 @@ export const getBookmarkById = async (id: number, userId: number) => {
                   b.url,
                   b.description,
                   b.is_read,
+                  CASE
+                    WHEN b.user_id = $2
+                    THEN TRUE
+                    ELSE FALSE
+                  END AS is_owner,
                   COALESCE(
                    json_agg(
                       json_build_object(
@@ -147,8 +174,10 @@ export const getBookmarkById = async (id: number, userId: number) => {
                   ON b.id = bt.bookmark_id
                  LEFT JOIN tags t
                   ON bt.tag_id = t.id
+                 LEFT JOIN bookmark_shares bs
+                  ON bs.bookmark_id = b.id
                  WHERE b.id = $1
-                 AND b.user_id = $2
+                 AND (b.user_id = $2 OR bs.shared_with_user_id = $2)
                  GROUP BY b.id`;
   const result = await pool.query(query, [id, userId]);
 
