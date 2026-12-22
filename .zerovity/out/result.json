@@ -1,53 +1,59 @@
 {
-  "status": "done",
-  "summary": "Triage completed for SCRUM-4: add the exact greeting text “Hey Good morning Login here” visibly to the existing Login Page.",
-  "questions": [],
+  "status": "needs_input",
+  "summary": "The repository and context were inspected, but the approved specification is missing. No implementation or commit was made because the source of truth cannot be verified.",
+  "questions": [
+    {
+      "id": "zf2-approved-spec",
+      "text": "Please provide docs/specs/ZF-2.md or attach the approved ZF-2 specification, including its acceptance criteria.",
+      "kind": "context_request",
+      "why": "BUILD must implement the approved spec and follow its traceability table; the referenced file does not exist in the worktree."
+    }
+  ],
   "artifacts": [
     {
-      "path": ".zerovity/out/triage.md",
-      "type": "triage"
-    }
-  ],
-  "evidence": [
-    {
-      "type": "repo_search",
-      "command": "rg Login|Hey Good|greeting|morning frontend/src",
-      "note": "Located Login route and module; found no existing requested greeting."
+      "path": ".zerovity/out/evidence.md",
+      "type": "text"
     },
     {
-      "type": "git",
-      "command": "git --no-pager status --short",
-      "exitCode": 0,
-      "note": "No Login page changes were present; only an unrelated deleted skill file was in the worktree."
+      "path": ".zerovity/out/validation.log",
+      "type": "text"
     }
   ],
+  "evidence": [],
   "repos": [
     {
       "repo": "vik10/bookmark-app",
       "changed": false,
       "validation": "skipped",
-      "note": "INTENT produced triage only; no production code or tests were changed."
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Validation could not begin because the approved spec and acceptance criteria are missing."
     }
   ],
   "testCoverage": {
     "run": [],
     "skipped": [
       {
-        "test": "Frontend tests",
-        "reason": "No test files or test script exist; no code was changed in INTENT."
+        "test": "ZF-2 acceptance tests",
+        "reason": "The approved specification could not be found."
       }
     ]
   },
-  "recommendation": "accept",
-  "findings": [],
+  "recommendation": "escalate",
+  "findings": [
+    {
+      "severity": "high",
+      "file": "docs/specs/ZF-2.md",
+      "text": "The approved specification referenced by the BUILD instructions does not exist in the repository."
+    }
+  ],
   "triage": {
     "complexity": "S",
     "risk": "low",
-    "skipSpec": true
+    "skipSpec": false
   },
   "pathsTouched": [
-    "frontend/src/pages/Login/Login.tsx",
-    "frontend/src/pages/Login/Login.scss",
-    "bookmark.json"
+    ".zerovity/out/result.json",
+    ".zerovity/out/evidence.md",
+    ".zerovity/out/validation.log"
   ]
 }
