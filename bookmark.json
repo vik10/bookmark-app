@@ -59,6 +59,7 @@
   "bulk_import_url_column": "URL",
   "bulk_import_valid": "Valid",
   "login_account_prompt": "Already have an account?",
+  "login_welcome_message": "Welcome to Zerovity Factory",
   "login_page_title": "Login Page",
   "signup_account_prompt": "Already have an account?",
   "signup_button": "Sign Up",
