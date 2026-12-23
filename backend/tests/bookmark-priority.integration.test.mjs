@@ -19,3 +19,16 @@ test("AC1: bookmark schema and persistence contract carry supported priorities",
   assert.match(repository, /priority/);
   assert.match(repository, /RETURNING[^;]*priority|priority[^;]*RETURNING/s);
 });
+
+test("AC5 and AC6: priority migration backfills and constrains existing rows", async () => {
+  const migration = await readFile(
+    new URL("backend/migrations/1795000000000_add-bookmark-priority.ts", root),
+    "utf8",
+  );
+
+  assert.match(migration, /addColumn/);
+  assert.match(migration, /medium/);
+  assert.match(migration, /notNull:\s*true/);
+  assert.match(migration, /high.*medium.*low|high', 'medium', 'low|CHECK/s);
+  assert.match(migration, /dropColumn/);
+});
