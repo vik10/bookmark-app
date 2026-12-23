@@ -1,74 +1,94 @@
 {
-  "status": "done",
-  "summary": "Independent review recommends revise. The prior uncontrolled Priority Select finding is fixed; API/database integration and create/edit plus 320 px responsive coverage remain incomplete.",
+  "status": "needs_input",
+  "summary": "Addressed the E2E/import coverage finding: create and edit requests are asserted, import endpoint failure is tested, and Playwright now checks 320 px clipping plus 390/768/1440 responsive layouts. Unit/component tests, lint, and builds pass. Live PostgreSQL integration remains blocked pending an approved disposable test database.",
+  "questions": [
+    {
+      "id": "approved-test-database",
+      "text": "Please confirm or provision an approved disposable PostgreSQL test database and authorize migration/test data operations confined to that database.",
+      "kind": "context_request",
+      "why": "Context states PostgreSQL test database availability is pending and prohibits destructive operations against existing databases. AC1-AC9 and database-backed AC11 integration checks require a safe database target. Do not send credentials in result.json."
+    }
+  ],
   "artifacts": [
-    { "path": ".zerovity/out/review.md", "type": "review" },
-    { "path": ".zerovity/out/security.md", "type": "security scan" },
-    { "path": ".zerovity/out/test-gaps.md", "type": "test-gap analysis" },
-    { "path": ".zerovity/out/result.json", "type": "phase result" }
+    {
+      "path": ".zerovity/out/evidence.md",
+      "type": "evidence"
+    },
+    {
+      "path": ".zerovity/out/validation.log",
+      "type": "validation log"
+    },
+    {
+      "path": ".zerovity/out/test.log",
+      "type": "test log"
+    }
   ],
   "evidence": [
     {
       "type": "test_run",
       "command": "npm test",
       "exitCode": 0,
-      "note": "9 Node tests and 3 Vitest component tests passed."
+      "logPath": ".zerovity/out/test.log",
+      "note": "9 Node tests and 4 Vitest tests pass, including importer failure behavior."
     },
     {
       "type": "test_run",
-      "command": "npm run test:e2e",
+      "command": "npx playwright test",
       "exitCode": 0,
-      "note": "3 Playwright projects passed at 1440x900, 768x1024, and 390x844."
-    },
-    {
-      "type": "test_run",
-      "command": "pnpm test",
-      "exitCode": 127,
-      "note": "pnpm is unavailable."
+      "logPath": ".zerovity/out/test.log",
+      "note": "4 projects passed: 320x740, 390x844, 768x1024, and 1440x900. Create/edit API payloads asserted; viewport screenshots saved."
     },
     {
       "type": "lint",
       "command": "npm --prefix frontend run lint",
-      "exitCode": 0
+      "exitCode": 0,
+      "logPath": ".zerovity/out/validation.log"
     },
     {
       "type": "lint",
       "command": "npm --prefix backend run lint",
-      "exitCode": 0
+      "exitCode": 0,
+      "logPath": ".zerovity/out/validation.log"
     },
     {
       "type": "build",
       "command": "npm --prefix frontend run build",
       "exitCode": 0,
-      "note": "Build passed; Vite emitted its existing large-chunk warning."
+      "logPath": ".zerovity/out/validation.log"
     },
     {
       "type": "build",
       "command": "npm --prefix backend run build",
-      "exitCode": 0
+      "exitCode": 0,
+      "logPath": ".zerovity/out/validation.log"
+    }
+  ],
+  "repos": [
+    {
+      "repo": "vik10/bookmark-app",
+      "changed": true,
+      "validation": "pass",
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Unit/component/E2E tests, lint, and builds pass. Live PostgreSQL integration is pending approval of an isolated test database."
     }
   ],
   "testCoverage": {
     "run": [
-      "npm test",
-      "npm run test:e2e",
-      "npm --prefix frontend run lint",
-      "npm --prefix backend run lint",
-      "npm --prefix frontend run build",
-      "npm --prefix backend run build"
+      "npm test: schema validation/default, repository persistence parameters, migration operations, badge mapping",
+      "Vitest: form create/edit priority state, badge accessibility, importer failure message and no successful count",
+      "Playwright: create and edit request payloads and saved badge",
+      "Playwright: form and card visibility/no overflow at 320x740, 390x844, 768x1024, and 1440x900",
+      "Frontend and backend lint",
+      "Frontend and backend builds"
     ],
     "skipped": [
       {
+        "test": "Live PostgreSQL API/migration/backfill/error/rollback integration",
+        "reason": "Waiting for confirmation of an approved disposable database; no database operation was run."
+      },
+      {
         "test": "pnpm test",
-        "reason": "pnpm is not installed; npm test ran the repository's configured test script."
-      },
-      {
-        "test": "PostgreSQL API/migration integration, rollback, and importer failure cases",
-        "reason": "An approved disposable PostgreSQL test database was unavailable; no database operations were attempted."
-      },
-      {
-        "test": "320 px form and card responsive checks",
-        "reason": "The Playwright configuration covers 1440x900, 768x1024, and 390x844 only."
+        "reason": "pnpm is unavailable; configured npm test suite passed."
       }
     ]
   },
@@ -77,14 +97,11 @@
     {
       "severity": "medium",
       "file": "backend/tests/bookmark-priority-behavior.test.mjs",
-      "line": 62,
-      "text": "The tests validate schema behavior and mock repository calls but do not exercise API handlers, PostgreSQL migration/backfill, database failures/rollback, or importer failure cases required by AC1–AC12; add integration coverage against an approved disposable database and test import failure behavior."
+      "text": "API handler behavior and actual PostgreSQL migration/backfill/database failure/rollback remain unverified until an approved disposable PostgreSQL test database is available."
     },
     {
       "severity": "medium",
-      "file": "frontend/e2e/bookmark-priority.spec.ts",
-      "line": 89,
-      "text": "The E2E test selects High then cancels without asserting create/update requests or editing a bookmark, and it omits the spec's 320 px form/card clipping checks; submit create/edit flows and assert payloads, plus add 320 px form and badge visibility checks."
+      "text": "Dependency restore reported 19 npm vulnerabilities (12 moderate, 5 high, 2 critical); no automatic breaking upgrades were applied."
     }
   ],
   "triage": {
@@ -93,17 +110,8 @@
     "skipSpec": false
   },
   "pathsTouched": [
-    ".zerovity/out/review.md",
-    ".zerovity/out/security.md",
-    ".zerovity/out/test-gaps.md",
-    ".zerovity/out/result.json"
-  ],
-  "repos": [
-    {
-      "repo": "vik10/bookmark-app",
-      "changed": true,
-      "validation": "fail",
-      "note": "Unit/component/E2E tests, lint, and builds pass. Review recommends revise for API/database integration and remaining UI/responsive test gaps; pnpm test could not run."
-    }
+    "frontend/e2e/bookmark-priority.spec.ts",
+    "frontend/tests/BulkBookmarkImportController.test.tsx",
+    "playwright.config.ts"
   ]
 }
