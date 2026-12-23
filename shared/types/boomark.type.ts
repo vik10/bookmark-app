@@ -1,7 +1,7 @@
 import z from "zod";
 import { bookmarkQuerySchema, createBookmarkSchema } from "../schemas/index";
 
-export type CreateBookmarkType = z.infer<typeof createBookmarkSchema>;
+export type CreateBookmarkType = z.output<typeof createBookmarkSchema>;
 
 export type QueryParamsType = z.infer<typeof bookmarkQuerySchema>;
 

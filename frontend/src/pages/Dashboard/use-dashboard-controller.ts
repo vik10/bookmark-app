@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { MouseEvent } from "react";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import type { Resolver } from "react-hook-form";
 import type { SelectChangeEvent } from "@mui/material/Select";
 import {
   createBookmarkSchema,
@@ -38,8 +39,16 @@ export const useDashboardController = () => {
   const share = useShareBookmarkController();
   const filters = useBookmarkFilters();
 
-  const form = useForm<CreateBookmarkType>({
-    resolver: zodResolver(createBookmarkSchema),
+  const form = useForm<
+    CreateBookmarkType,
+    unknown,
+    CreateBookmarkType
+  >({
+    resolver: zodResolver(createBookmarkSchema) as Resolver<
+      CreateBookmarkType,
+      unknown,
+      CreateBookmarkType
+    >,
     defaultValues: {
       title: "",
       url: "",
