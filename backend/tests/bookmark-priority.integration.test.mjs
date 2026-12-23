@@ -51,3 +51,29 @@ test("AC11: bulk bookmark creation and import force medium", async () => {
   assert.match(repository, /priority/);
   assert.match(importer, /priority:\s*"medium"/);
 });
+
+test("AC2, AC3, AC8 and AC9: update and validation priority contract", async () => {
+  const schema = await readFile(
+    new URL("shared/schemas/bookmark.schema.ts", root),
+    "utf8",
+  );
+  const controller = await readFile(
+    new URL("backend/src/controllers/bookmark.controller.ts", root),
+    "utf8",
+  );
+  const repository = await readFile(
+    new URL("backend/src/repositories/bookmark.repository.ts", root),
+    "utf8",
+  );
+  const service = await readFile(
+    new URL("backend/src/services/bookmark.service.ts", root),
+    "utf8",
+  );
+
+  assert.match(schema, /z\.enum\(\["high", "medium", "low"\]\)/);
+  assert.match(schema, /default\("medium"\)/);
+  assert.match(controller, /priority/);
+  assert.match(repository, /SET title = \$1,[\s\S]*priority = \$3/);
+  assert.match(repository, /priority/);
+  assert.match(service, /updateBookmark/);
+});
