@@ -14,6 +14,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
 import bookmarkJson from "../../../../bookmark.json";
 import type { Bookmark } from "../../api/bookmark-api";
+import { getBookmarkPriorityBadge } from "./bookmark-priority.mjs";
 
 type BookmarkListItemProps = {
   bookmark: Bookmark;
@@ -116,28 +117,8 @@ const BookmarkListItem = ({
     <CardContent>
       <Stack spacing={1}>
         <Chip
-          label={
-            bookmark.priority === "high"
-              ? "High"
-              : bookmark.priority === "low"
-                ? "Low"
-                : "Medium"
-          }
           size="small"
-          color={
-            bookmark.priority === "high"
-              ? "error"
-              : bookmark.priority === "low"
-                ? "success"
-                : "warning"
-          }
-          aria-label={`Priority: ${
-            bookmark.priority === "high"
-              ? "High"
-              : bookmark.priority === "low"
-                ? "Low"
-                : "Medium"
-          }`}
+          {...getBookmarkPriorityBadge(bookmark.priority)}
           sx={{ alignSelf: "flex-start", maxWidth: "100%" }}
         />
         <Link

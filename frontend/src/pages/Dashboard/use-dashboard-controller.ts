@@ -238,6 +238,7 @@ export const useDashboardController = () => {
     handleBookmarkVisit,
     handleBookmarkSubmit: handleSubmit,
     register: form.register,
+    control: form.control,
     errors: form.formState.errors,
     isSubmitting: form.formState.isSubmitting,
     handleFormSubmit,

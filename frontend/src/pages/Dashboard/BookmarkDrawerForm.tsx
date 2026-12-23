@@ -9,7 +9,12 @@ import {
   TextField,
 } from "@mui/material";
 import type { SelectChangeEvent } from "@mui/material/Select";
-import type { FieldErrors, UseFormRegister } from "react-hook-form";
+import { Controller } from "react-hook-form";
+import type {
+  Control,
+  FieldErrors,
+  UseFormRegister,
+} from "react-hook-form";
 import bookmarkJson from "../../../../bookmark.json";
 import type { CreateBookmarkType } from "../../../../shared";
 import { CommonDrawer } from "../../components";
@@ -22,6 +27,7 @@ type BookmarkDrawerFormProps = {
   onClose: () => void;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   register: UseFormRegister<CreateBookmarkType>;
+  control: Control<CreateBookmarkType>;
   errors: FieldErrors<CreateBookmarkType>;
   tags: Tag[];
   selectedTagIds: number[];
@@ -35,6 +41,7 @@ const BookmarkDrawerForm = ({
   onClose,
   onSubmit,
   register,
+  control,
   errors,
   tags,
   selectedTagIds,
@@ -79,15 +86,22 @@ const BookmarkDrawerForm = ({
 
         <FormControl fullWidth error={!!errors.priority}>
           <InputLabel id="bookmark-priority-label">Priority</InputLabel>
-          <Select
-            labelId="bookmark-priority-label"
-            label="Priority"
-            {...register("priority")}
-          >
-            <MenuItem value="high">🔴 High</MenuItem>
-            <MenuItem value="medium">🟡 Medium</MenuItem>
-            <MenuItem value="low">🟢 Low</MenuItem>
-          </Select>
+          <Controller
+            name="priority"
+            control={control}
+            render={({ field }) => (
+              <Select
+                {...field}
+                value={field.value ?? "medium"}
+                labelId="bookmark-priority-label"
+                label="Priority"
+              >
+                <MenuItem value="high">🔴 High</MenuItem>
+                <MenuItem value="medium">🟡 Medium</MenuItem>
+                <MenuItem value="low">🟢 Low</MenuItem>
+              </Select>
+            )}
+          />
         </FormControl>
 
         <FormControl fullWidth>

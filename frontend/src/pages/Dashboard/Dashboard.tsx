@@ -41,6 +41,7 @@ const Dashboard = () => {
     handleSortOrderSelectChange,
     handlePaginationChange,
     register,
+    control,
     errors,
     isSubmitting,
     handleFormSubmit,
@@ -112,6 +113,7 @@ const Dashboard = () => {
         onClose={handleCloseDrawer}
         onSubmit={handleFormSubmit}
         register={register}
+        control={control}
         errors={errors}
         tags={tags}
         selectedTagIds={selectedTagIds}
