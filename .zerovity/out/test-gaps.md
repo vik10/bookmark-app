@@ -1,0 +1,10 @@
+# ZF-7 test-gap analysis
+
+| Behavior | Existing test | Gap | Test to add |
+|---|---|---|---|
+| Create/update accepts only the three lowercase values; invalid values return 400 | `backend/tests/bookmark-priority.integration.test.mjs`, AC1/AC2/AC3-labelled source assertions | Tests do not parse payloads or invoke routes and cannot assert status, response, or persistence. | Send each valid and invalid payload through the API with a test database; assert response, stored value, and no create/change on rejection. |
+| Migration backfills/defaults/constrains; create defaults to Medium | Same file, AC5/AC6-labelled regex checks | The migration is never run and no schema or created row is inspected. | Run up/down against a disposable PostgreSQL database; inspect existing and new rows, column default/nullability, and rejected values. |
+| Database failures and update rollback | Same file, AC4/AC9-labelled source checks | No database failure is injected; transaction/error behavior is not executed. | Force create/update queries to fail and assert non-2xx, rollback, and unchanged priority. |
+| Bulk API/import always stores Medium and reports failure | Same file, AC11 source checks | No bulk request/import is executed; AC10 and AC12 have no test. | Import a sheet/request containing `high`/`low`; assert stored `medium`; simulate endpoint failure and assert the existing failure message with no success count. |
+| Create/edit form selection, update request, card accessibility/colors | `frontend/tests/bookmark-priority.test.mjs`, AC13–AC18 source checks | Tests do not render components or interact with RHF/MUI, so they miss the uncontrolled Select state issue and cannot verify accessible output. | Render/interact with the form and card; assert Medium/current selection, submitted priority, visible badge text, colors, and accessible name. |
+| Responsive form and cards | No test; AC19/AC20 manual criteria | No viewport verification was recorded. | Run browser checks at 320 px and 1440 px for form options, card text, clipping, and horizontal overflow. |

@@ -1,69 +1,77 @@
 {
   "status": "done",
-  "summary": "Implemented bookmark priority across the shared schema, API/repository, migration, bulk import, create/edit form, and bookmark cards.",
+  "summary": "Independent review recommends revise: the priority Select is not bound to form state, and behavior/responsive acceptance criteria lack executable coverage.",
   "artifacts": [
-    {
-      "path": ".zerovity/out/evidence.md",
-      "type": "evidence"
-    },
-    {
-      "path": ".zerovity/out/validation.log",
-      "type": "validation log"
-    },
-    {
-      "path": ".zerovity/out/test.log",
-      "type": "test log"
-    }
+    { "path": ".zerovity/out/review.md", "type": "review" },
+    { "path": ".zerovity/out/security.md", "type": "security scan" },
+    { "path": ".zerovity/out/test-gaps.md", "type": "test-gap analysis" },
+    { "path": ".zerovity/out/result.json", "type": "phase result" }
   ],
   "evidence": [
     {
       "type": "test_run",
-      "command": "node --test backend/tests/bookmark-priority.integration.test.mjs frontend/tests/bookmark-priority.test.mjs frontend/tests/login-welcome.test.mjs",
+      "command": "npm test",
       "exitCode": 0,
-      "logPath": ".zerovity/out/test.log"
+      "note": "8 tests passed; the ZF-7 tests are source-text assertions."
     },
     {
-      "type": "validation",
-      "command": "npm install --offline --no-package-lock --ignore-scripts",
-      "exitCode": 1,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "Dependency restore unavailable because required packages were not cached."
-    }
-  ],
-  "repos": [
+      "type": "test_run",
+      "command": "pnpm test",
+      "exitCode": 127,
+      "note": "pnpm is unavailable."
+    },
     {
-      "repo": "vik10/bookmark-app",
-      "changed": true,
-      "validation": "skipped",
-      "logPath": ".zerovity/out/test.log",
-      "note": "Priority source and static integration tests pass; npm builds/lints could not run because dependencies are unavailable."
+      "type": "lint",
+      "command": "npm --prefix frontend run lint",
+      "exitCode": 2,
+      "note": "Lint stopped because the globals package is unavailable in the environment."
+    },
+    {
+      "type": "lint",
+      "command": "npm --prefix backend run lint",
+      "exitCode": 2,
+      "note": "Lint stopped because the globals package is unavailable in the environment."
+    },
+    {
+      "type": "build",
+      "command": "npm --prefix frontend run build",
+      "exitCode": 1,
+      "note": "TypeScript build blocked because vite/client and node type definitions are unavailable."
+    },
+    {
+      "type": "build",
+      "command": "npm --prefix backend run build",
+      "exitCode": 2,
+      "note": "Build blocked by missing dependencies/type definitions; UpdateBookmarkType properties are also reported unresolved in this dependency-incomplete environment."
     }
   ],
   "testCoverage": {
-    "run": [
-      "Priority schema, migration, bulk, update, form, edit, card, and accessibility source tests",
-      "Existing login welcome test"
-    ],
+    "run": ["npm test"],
     "skipped": [
-      {
-        "test": "Live database create/update/migration integration tests",
-        "reason": "PostgreSQL and application dependencies are unavailable."
-      },
-      {
-        "test": "Live spreadsheet and bulk-endpoint integration tests",
-        "reason": "No running application or import integration environment was available."
-      },
-      {
-        "test": "320 px and 1440 px manual responsive checks",
-        "reason": "No browser automation or running app session was available."
-      }
+      { "test": "PostgreSQL API/migration integration and rollback cases", "reason": "The added tests only inspect source text; a database integration environment was unavailable." },
+      { "test": "320 px and 1440 px responsive checks", "reason": "No browser/manual viewport check was performed." },
+      { "test": "pnpm test", "reason": "pnpm is not installed; npm test ran the configured Node test script." }
     ]
   },
-  "recommendation": "accept",
+  "recommendation": "revise",
   "findings": [
     {
+      "severity": "high",
+      "file": "frontend/src/pages/Dashboard/BookmarkDrawerForm.tsx",
+      "line": 82,
+      "text": "The priority MUI Select is only registered as an uncontrolled input, so form defaults/resets do not reliably display Medium or the bookmark's current priority; bind it with React Hook Form Controller."
+    },
+    {
       "severity": "medium",
-      "text": "Frontend and backend build/lint checks could not run because node_modules is absent and npm dependencies are not cached offline."
+      "file": "backend/tests/bookmark-priority.integration.test.mjs",
+      "line": 7,
+      "text": "The AC-labelled tests only regex source files and do not test API validation, persistence, migration, rollback, or import outcomes; replace them with behavioral tests against handlers and a test database."
+    },
+    {
+      "severity": "medium",
+      "file": "frontend/tests/bookmark-priority.test.mjs",
+      "line": 7,
+      "text": "Frontend checks only match source text and cannot verify form state, rendered badge/accessibility, or responsive behavior; add component/e2e assertions and 320 px/1440 px checks."
     }
   ],
   "triage": {
@@ -72,19 +80,17 @@
     "skipSpec": false
   },
   "pathsTouched": [
-    "shared/schemas/bookmark.schema.ts",
-    "shared/types/boomark.type.ts",
-    "backend/migrations/1795000000000_add-bookmark-priority.ts",
-    "backend/src/controllers/bookmark.controller.ts",
-    "backend/src/services/bookmark.service.ts",
-    "backend/src/repositories/bookmark.repository.ts",
-    "backend/tests/bookmark-priority.integration.test.mjs",
-    "frontend/src/api/bookmark-api.ts",
-    "frontend/src/pages/Dashboard/BookmarkDrawerForm.tsx",
-    "frontend/src/pages/Dashboard/use-dashboard-controller.ts",
-    "frontend/src/pages/Dashboard/use-bulk-bookmark-import-controller.ts",
-    "frontend/src/pages/Dashboard/BookmarkListItem.tsx",
-    "frontend/tests/bookmark-priority.test.mjs",
-    "package.json"
+    ".zerovity/out/review.md",
+    ".zerovity/out/security.md",
+    ".zerovity/out/test-gaps.md",
+    ".zerovity/out/result.json"
+  ],
+  "repos": [
+    {
+      "repo": "vik10/bookmark-app",
+      "changed": true,
+      "validation": "fail",
+      "note": "Review artifacts produced. npm test passed; lint/build were blocked by missing dependencies, and pnpm is unavailable."
+    }
   ]
 }
