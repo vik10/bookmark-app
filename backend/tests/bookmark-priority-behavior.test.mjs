@@ -166,3 +166,49 @@ test("update repository sends the selected priority and commits it", async () =>
     pool.query = originalQuery;
   }
 });
+
+test("create and update repository failures reject instead of producing success", async () => {
+  const originalQuery = pool.query;
+  pool.query = async () => {
+    throw new Error("database unavailable");
+  };
+
+  try {
+    await assert.rejects(
+      insertBookmark({
+        title: "Database down",
+        url: "https://example.com/down",
+        description: null,
+        priority: "high",
+        userId: 7,
+        tagIds: [],
+      }),
+      /database unavailable/,
+    );
+
+    const originalConnect = pool.connect;
+    pool.connect = async () => ({
+      query: async () => {
+        throw new Error("database unavailable");
+      },
+      release: () => undefined,
+    });
+    try {
+      await assert.rejects(
+        updateBookmark({
+          id: 42,
+          userId: 7,
+          title: "Database down",
+          url: "https://example.com/down",
+          priority: "low",
+          tagIds: [],
+        }),
+        /database unavailable/,
+      );
+    } finally {
+      pool.connect = originalConnect;
+    }
+  } finally {
+    pool.query = originalQuery;
+  }
+});

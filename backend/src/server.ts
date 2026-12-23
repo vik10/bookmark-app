@@ -1,4 +1,5 @@
 import express, { Express } from "express";
+import { pathToFileURL } from "node:url";
 import dotenv from "dotenv";
 import bookmarkRoutes from "./routes/bookmark.routes";
 import shareRoutes from "./routes/share.router";
@@ -48,7 +49,15 @@ app.use("/api/tags", tagRoutes);
 // Error middleware should come in the end of all routes
 app.use(errorMiddleware);
 
-// Start server
-app.listen(port, () => {
-  logger.info(`Server is running at http://localhost:${port}`);
-});
+export { app };
+
+// Start server only when this module is executed directly
+const isDirectExecution =
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isDirectExecution) {
+  app.listen(port, () => {
+    logger.info(`Server is running at http://localhost:${port}`);
+  });
+}
