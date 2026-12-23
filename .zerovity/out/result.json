@@ -1,96 +1,141 @@
 {
-  "status": "done",
-  "summary": "Independent review recommends revise: the priority Select is not bound to form state, and behavior/responsive acceptance criteria lack executable coverage.",
+  "status": "needs_input",
+  "summary": "Fixed the priority form to use React Hook Form Controller, replaced source-pattern tests with executable migration-operation and badge-mapping tests, and corrected the migration constraint API shape. API/database and rendered UI/responsive verification remain blocked by missing runtime access.",
+  "questions": [
+    {
+      "id": "database-and-dependencies",
+      "text": "Can you provide an approved disposable PostgreSQL test database and restore the repository dependencies so API/database and rendered component tests can run?",
+      "kind": "context_request",
+      "why": "The environment has no node_modules, React/Zod/pg/testing libraries, or configured database; the existing checks only cover executable pure behavior."
+    },
+    {
+      "id": "macos-ui-permissions",
+      "text": "Please enable macOS Accessibility and Screen Recording for the UI test runner, then provide an available browser/app session for the requested viewport checks.",
+      "kind": "context_request",
+      "why": "Computer Use reported both permissions missing, preventing browser observation and 320 px/1440 px verification."
+    }
+  ],
   "artifacts": [
-    { "path": ".zerovity/out/review.md", "type": "review" },
-    { "path": ".zerovity/out/security.md", "type": "security scan" },
-    { "path": ".zerovity/out/test-gaps.md", "type": "test-gap analysis" },
-    { "path": ".zerovity/out/result.json", "type": "phase result" }
+    {
+      "path": ".zerovity/out/evidence.md",
+      "type": "evidence"
+    },
+    {
+      "path": ".zerovity/out/validation.log",
+      "type": "validation log"
+    },
+    {
+      "path": ".zerovity/out/test.log",
+      "type": "test log"
+    }
   ],
   "evidence": [
     {
       "type": "test_run",
       "command": "npm test",
       "exitCode": 0,
-      "note": "8 tests passed; the ZF-7 tests are source-text assertions."
-    },
-    {
-      "type": "test_run",
-      "command": "pnpm test",
-      "exitCode": 127,
-      "note": "pnpm is unavailable."
+      "logPath": ".zerovity/out/test.log",
+      "note": "Four tests pass: migration operation/default/constraint, migration rollback, badge text/color/accessibility mapping, existing login behavior."
     },
     {
       "type": "lint",
       "command": "npm --prefix frontend run lint",
       "exitCode": 2,
-      "note": "Lint stopped because the globals package is unavailable in the environment."
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Blocked because the globals package is not installed."
     },
     {
       "type": "lint",
       "command": "npm --prefix backend run lint",
       "exitCode": 2,
-      "note": "Lint stopped because the globals package is unavailable in the environment."
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Blocked because the globals package is not installed."
     },
     {
       "type": "build",
       "command": "npm --prefix frontend run build",
       "exitCode": 1,
-      "note": "TypeScript build blocked because vite/client and node type definitions are unavailable."
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Blocked by missing vite/client and Node type dependencies."
     },
     {
       "type": "build",
       "command": "npm --prefix backend run build",
       "exitCode": 2,
-      "note": "Build blocked by missing dependencies/type definitions; UpdateBookmarkType properties are also reported unresolved in this dependency-incomplete environment."
-    }
-  ],
-  "testCoverage": {
-    "run": ["npm test"],
-    "skipped": [
-      { "test": "PostgreSQL API/migration integration and rollback cases", "reason": "The added tests only inspect source text; a database integration environment was unavailable." },
-      { "test": "320 px and 1440 px responsive checks", "reason": "No browser/manual viewport check was performed." },
-      { "test": "pnpm test", "reason": "pnpm is not installed; npm test ran the configured Node test script." }
-    ]
-  },
-  "recommendation": "revise",
-  "findings": [
-    {
-      "severity": "high",
-      "file": "frontend/src/pages/Dashboard/BookmarkDrawerForm.tsx",
-      "line": 82,
-      "text": "The priority MUI Select is only registered as an uncontrolled input, so form defaults/resets do not reliably display Medium or the bookmark's current priority; bind it with React Hook Form Controller."
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Blocked by missing application and Node type dependencies."
     },
     {
-      "severity": "medium",
-      "file": "backend/tests/bookmark-priority.integration.test.mjs",
-      "line": 7,
-      "text": "The AC-labelled tests only regex source files and do not test API validation, persistence, migration, rollback, or import outcomes; replace them with behavioral tests against handlers and a test database."
-    },
-    {
-      "severity": "medium",
-      "file": "frontend/tests/bookmark-priority.test.mjs",
-      "line": 7,
-      "text": "Frontend checks only match source text and cannot verify form state, rendered badge/accessibility, or responsive behavior; add component/e2e assertions and 320 px/1440 px checks."
+      "type": "typecheck",
+      "command": "npx --no-install tsc -b",
+      "exitCode": 1,
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Local TypeScript dependencies are absent; npx canceled rather than resolving an unrelated package."
     }
-  ],
-  "triage": {
-    "complexity": "M",
-    "risk": "medium",
-    "skipSpec": false
-  },
-  "pathsTouched": [
-    ".zerovity/out/review.md",
-    ".zerovity/out/security.md",
-    ".zerovity/out/test-gaps.md",
-    ".zerovity/out/result.json"
   ],
   "repos": [
     {
       "repo": "vik10/bookmark-app",
       "changed": true,
-      "validation": "fail",
-      "note": "Review artifacts produced. npm test passed; lint/build were blocked by missing dependencies, and pnpm is unavailable."
+      "validation": "skipped",
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Node test suite passes; lint, build, typecheck, database integration, and manual responsive checks are blocked by missing dependencies/database/UI permissions."
     }
+  ],
+  "testCoverage": {
+    "run": [
+      "npm test: migration operation and rollback unit tests",
+      "npm test: priority badge label/color/accessibility mapping test",
+      "npm test: existing login welcome test"
+    ],
+    "skipped": [
+      {
+        "test": "API validation, persistence, update, and database failure integration tests",
+        "reason": "Application dependencies and an approved disposable PostgreSQL database are unavailable."
+      },
+      {
+        "test": "Rendered React Hook Form defaults/edit state and create/update flow",
+        "reason": "React and component test dependencies are not installed."
+      },
+      {
+        "test": "Rendered card accessibility and responsive behavior at 320 px and 1440 px",
+        "reason": "No browser session was inspectable because macOS Accessibility and Screen Recording permissions are missing."
+      },
+      {
+        "test": "pnpm test",
+        "reason": "pnpm is unavailable; the configured npm test suite ran successfully."
+      }
+    ]
+  },
+  "recommendation": "revise",
+  "findings": [
+    {
+      "severity": "medium",
+      "file": "backend/tests/bookmark-priority-migration.test.mjs",
+      "text": "The executable tests cover migration builder operations but not actual database backfill/schema enforcement or API persistence and failure paths; the test database and runtime dependencies are unavailable."
+    },
+    {
+      "severity": "medium",
+      "file": "frontend/tests/bookmark-priority.test.mjs",
+      "text": "Badge mapping is behavior-tested and the Select is now bound with Controller, but rendered form/card behavior and responsive viewports remain unverified without component dependencies and UI access."
+    },
+    {
+      "severity": "medium",
+      "file": "validation",
+      "text": "Frontend/backend lint, builds, and TypeScript checks could not complete because node_modules and required packages are absent."
+    }
+  ],
+  "pathsTouched": [
+    "backend/migrations/1795000000000_add-bookmark-priority.ts",
+    "backend/migrations/bookmark-priority-operations.mjs",
+    "backend/migrations/bookmark-priority-operations.d.mts",
+    "backend/tests/bookmark-priority-migration.test.mjs",
+    "frontend/src/pages/Dashboard/BookmarkDrawerForm.tsx",
+    "frontend/src/pages/Dashboard/BookmarkListItem.tsx",
+    "frontend/src/pages/Dashboard/Dashboard.tsx",
+    "frontend/src/pages/Dashboard/use-dashboard-controller.ts",
+    "frontend/src/pages/Dashboard/bookmark-priority.mjs",
+    "frontend/src/pages/Dashboard/bookmark-priority.d.mts",
+    "frontend/tests/bookmark-priority.test.mjs"
   ]
 }
