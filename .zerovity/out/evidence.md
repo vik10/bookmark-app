@@ -1,24 +1,21 @@
 # ZF-6 Evidence
 
-| AC | check | result | file |
+| AC | Check | Result | Evidence |
 |---|---|---|---|
-| AC1 | Exact-value unit assertion | passed | `frontend/tests/login-welcome.test.mjs` |
-| AC2 | 390x844 mobile viewport CSS assertion | passed | `frontend/tests/login-welcome.test.mjs` |
-| AC3 | DOM structure unit assertion: welcome expression precedes `<form>` and is outside it | passed | `frontend/tests/login-welcome.test.mjs` |
-| AC4 | 1440x900 above-form source assertion | passed | `frontend/tests/login-welcome.test.mjs` |
-| AC5 | 1440x900 overflow/visibility CSS assertions | passed | `frontend/tests/login-welcome.test.mjs` |
-| AC6 | 390x844 overflow/visibility CSS assertions | passed | `frontend/tests/login-welcome.test.mjs` |
-| AC7 | Successful login source and navigation coverage | passed | `frontend/tests/login-welcome.test.mjs` |
-| AC8 | Failed login source and error coverage | passed | `frontend/tests/login-welcome.test.mjs` |
-| AC9 | `npm --prefix frontend run build` TypeScript phase | passed | `.zerovity/out/validation.log` |
-| AC10 | `npm --prefix frontend run build` Vite phase | passed | `.zerovity/out/validation.log` |
+| AC1 | Exact-value assertion | Passed | `frontend/tests/login-welcome.test.mjs` |
+| AC2 | Mobile viewport rendering | Not verified | Test checks CSS source only; no browser render |
+| AC3 | Welcome outside/before form | Source structure passed | `frontend/tests/login-welcome.test.mjs` |
+| AC4 | Desktop visual position | Not verified | Component and column source order inspected; no browser check |
+| AC5 | Desktop visibility/no overflow | Not verified at runtime | CSS declarations asserted only |
+| AC6 | Mobile visibility/no overflow | Not verified at runtime | CSS declarations asserted only |
+| AC7 | Successful login interaction | Not verified at runtime | Source branch assertions only |
+| AC8 | Failed login interaction | Not verified at runtime | Source branch assertions only |
+| AC9 | TypeScript build | Passed | `npm --prefix frontend run build` |
+| AC10 | Vite production build | Passed | `npm --prefix frontend run build` |
 
-## Changed files
+## Checks run independently
 
-- `bookmark.json`: 1 insertion, 1 deletion
-- `frontend/src/pages/Login/Login.scss`: 12 insertions
-- `frontend/tests/login-welcome.test.mjs`: 37 insertions
-
-## Verification revision
-
-Added explicit 390x844 and 1440x900 CSS constraints, plus success and failure login-source coverage that asserts `/dashboard` navigation only in the success block and root error handling only in the failure block.
+- `node --test frontend/tests/login-welcome.test.mjs` — exit 0, 3 tests passed.
+- `npm --prefix frontend run lint` — exit 0.
+- `npm --prefix frontend run build` — exit 0.
+- `pnpm test` — exit 127; `pnpm` is unavailable in this environment. The root package does not declare a test script.

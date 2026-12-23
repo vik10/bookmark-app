@@ -1,11 +1,23 @@
 {
   "status": "done",
-  "summary": "Updated the login welcome copy, added mobile viewport protection, and expanded focused coverage for exact copy, DOM placement, viewport constraints, and login success/failure behavior.",
+  "summary": "Independent verification found the exact welcome text and responsive source changes, and the focused test, frontend lint, and build pass. Runtime viewport and login interaction criteria remain unverified, so the recommendation is revise.",
   "questions": [],
   "artifacts": [
     {
+      "path": ".zerovity/out/review.md",
+      "type": "review"
+    },
+    {
       "path": ".zerovity/out/evidence.md",
       "type": "evidence"
+    },
+    {
+      "path": ".zerovity/out/test-gaps.md",
+      "type": "test-gaps"
+    },
+    {
+      "path": ".zerovity/out/security.md",
+      "type": "security-review"
     },
     {
       "path": ".zerovity/out/validation.log",
@@ -18,21 +30,28 @@
       "command": "node --test frontend/tests/login-welcome.test.mjs",
       "exitCode": 0,
       "logPath": ".zerovity/out/validation.log",
-      "note": "Three focused welcome, viewport, and login behavior tests passed"
+      "note": "Three focused tests passed; viewport and login assertions are source-level checks."
     },
     {
       "type": "lint",
       "command": "npm --prefix frontend run lint",
       "exitCode": 0,
       "logPath": ".zerovity/out/validation.log",
-      "note": "Frontend ESLint passed"
+      "note": "Frontend ESLint passed."
     },
     {
       "type": "build",
       "command": "npm --prefix frontend run build",
       "exitCode": 0,
       "logPath": ".zerovity/out/validation.log",
-      "note": "TypeScript and Vite production build passed"
+      "note": "TypeScript and Vite production build passed."
+    },
+    {
+      "type": "test_run",
+      "command": "pnpm test",
+      "exitCode": 127,
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Unavailable: pnpm is not installed; root package has no test script."
     }
   ],
   "repos": [
@@ -41,17 +60,35 @@
       "changed": true,
       "validation": "pass",
       "logPath": ".zerovity/out/validation.log",
-      "note": "Revision fixes verification finding; build, lint, and three focused tests pass"
+      "note": "Focused test, frontend lint, and frontend build passed; pnpm test unavailable."
     }
   ],
   "testCoverage": {
     "run": [
-      "node --test frontend/tests/login-welcome.test.mjs"
+      "node --test frontend/tests/login-welcome.test.mjs",
+      "npm --prefix frontend run lint",
+      "npm --prefix frontend run build"
     ],
-    "skipped": []
+    "skipped": [
+      {
+        "test": "pnpm test",
+        "reason": "pnpm is not installed, and the root package has no test script."
+      },
+      {
+        "test": "Browser viewport and login success/failure checks",
+        "reason": "No browser-level test or recorded manual browser evidence is present."
+      }
+    ]
   },
-  "recommendation": "accept",
-  "findings": [],
+  "recommendation": "revise",
+  "findings": [
+    {
+      "severity": "medium",
+      "file": "frontend/tests/login-welcome.test.mjs",
+      "line": 36,
+      "text": "Viewport and login checks inspect CSS/source patterns instead of rendered layouts and submitted requests, leaving AC2/AC4–AC8 unproven. Add browser-level tests at 1440x900 and 390x844 and success/failure login interaction checks, or provide the specified manual evidence."
+    }
+  ],
   "triage": {
     "complexity": "S",
     "risk": "low",
@@ -62,19 +99,7 @@
     "frontend/src/pages/Login/Login.scss",
     "frontend/tests/login-welcome.test.mjs"
   ],
-  "tasks": [
-    {
-      "id": "zf-6-welcome-copy",
-      "title": "Add exact welcome copy and verification coverage",
-      "paths": [
-        "bookmark.json",
-        "frontend/src/pages/Login/Login.scss",
-        "frontend/tests/login-welcome.test.mjs"
-      ],
-      "repo": "vik10/bookmark-app",
-      "details": "Exact copy is preserved; mobile CSS prevents overflow; tests cover DOM placement, viewport constraints, and login success/failure branches."
-    }
-  ],
+  "tasks": [],
   "candidateScore": [],
   "knowledgeRefs": [
     {

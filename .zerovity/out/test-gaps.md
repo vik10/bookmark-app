@@ -1,10 +1,10 @@
-# ZF-6 Test Gaps
+# ZF-6 Test Gap Review
 
-| Behavior | Existing test | Gap | Test to add |
+| Behaviour | Existing test | Gap | Test to add |
 |---|---|---|---|
-| Exact welcome text | `frontend/tests/login-welcome.test.mjs` exact catalog assertion | Passes, but if the JSX stops rendering the catalog value, the test may still pass because source text is also only a string-position check | Render the Login component and assert the visible heading text |
-| Welcome before and outside form | `frontend/tests/login-welcome.test.mjs` string-position assertions | It is a source-structure check, not a rendered DOM assertion | Render Login and assert heading and form positions, plus heading not contained by form |
-| Desktop 1440x900 visibility | None | No viewport rendering assertion or screenshot | Run browser at 1440x900 and assert no clipping or horizontal overflow |
-| Mobile 390x844 visibility | None | No viewport rendering assertion or screenshot | Run browser at 390x844 and assert no clipping or horizontal overflow |
-| Login success navigation | None | Existing behavior is not mutation-tested | Submit valid credentials and assert `/dashboard` navigation |
-| Login failure behavior | None | Existing error behavior is not mutation-tested | Submit a failing request and assert error visibility and no `/dashboard` navigation |
+| Exact welcome copy and source placement | `login page exposes the exact welcome message outside the form` | Useful source-level assertions, but not a rendered DOM check | Render the login route and assert the visible heading text, position, and that it is outside the form |
+| Desktop and mobile visibility | `login welcome remains within desktop and mobile viewports` | Checks CSS source patterns only; it cannot detect computed-layout clipping, overflow, or an unexpected responsive interaction | At 1440×900 and 390×844, inspect the rendered welcome element and container bounds, text visibility, and horizontal overflow |
+| Login success navigation | `login request and navigation behavior remains unchanged` | Regex checks source text but do not submit the form or verify the request and navigation | Submit valid credentials with the API response stubbed and assert the request and `/dashboard` navigation |
+| Login failure behavior | `login request and navigation behavior remains unchanged` | Regex checks source text but do not exercise the error response or rendered error state | Submit credentials with a rejected API response and assert the error is visible and `/dashboard` is not reached |
+
+The focused tests pass, but the added viewport and login assertions do not fully close the earlier runtime-evidence finding.
