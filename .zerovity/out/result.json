@@ -1,137 +1,94 @@
 {
   "status": "done",
-  "summary": "ZF-7 implementation is complete on the current branch. Runnable unit, component, Playwright, lint, and build checks pass; live PostgreSQL integration remains blocked by runner server-launch denial.",
+  "summary": "Independent review recommends revise: create/edit and 320 px browser findings are fixed, but the conditional database test can delete unrelated data and live migration/API criteria remain unverified.",
   "artifacts": [
-    {
-      "path": ".zerovity/out/evidence.md",
-      "type": "evidence"
-    },
-    {
-      "path": ".zerovity/out/validation.log",
-      "type": "validation log"
-    },
-    {
-      "path": ".zerovity/out/test.log",
-      "type": "test log"
-    }
+    { "path": ".zerovity/out/review.md", "type": "review" },
+    { "path": ".zerovity/out/security.md", "type": "security review" },
+    { "path": ".zerovity/out/test-gaps.md", "type": "test-gap analysis" },
+    { "path": ".zerovity/out/result.json", "type": "phase result" }
   ],
   "evidence": [
     {
       "type": "test_run",
       "command": "npm test",
       "exitCode": 0,
-      "logPath": ".zerovity/out/test.log"
+      "note": "10 Node tests and 4 Vitest tests passed; the PostgreSQL integration test was skipped."
     },
     {
       "type": "test_run",
-      "command": "npx playwright test",
+      "command": "npm run test:e2e",
       "exitCode": 0,
-      "logPath": ".zerovity/out/test.log"
+      "note": "All four viewport projects passed: 1440x900, 768x1024, 390x844, and 320x740."
     },
     {
       "type": "lint",
       "command": "npm --prefix frontend run lint",
-      "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log"
+      "exitCode": 0
     },
     {
       "type": "lint",
       "command": "npm --prefix backend run lint",
-      "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log"
+      "exitCode": 0
     },
     {
       "type": "build",
       "command": "npm --prefix frontend run build",
       "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log"
+      "note": "Build passed with the existing large-chunk warning."
     },
     {
       "type": "build",
       "command": "npm --prefix backend run build",
-      "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log"
+      "exitCode": 0
+    }
+  ],
+  "testCoverage": {
+    "run": [
+      "npm test",
+      "npm run test:e2e",
+      "npm --prefix frontend run lint",
+      "npm --prefix backend run lint",
+      "npm --prefix frontend run build",
+      "npm --prefix backend run build"
+    ],
+    "skipped": [
+      {
+        "test": "PostgreSQL API, migration/backfill, and persisted failure integration",
+        "reason": "No disposable database target was configured; the conditional test was skipped, and its targeting/cleanup guard is unsafe."
+      },
+      {
+        "test": "pnpm test",
+        "reason": "Recorded runner evidence says pnpm is unavailable; npm test ran the configured tests."
+      }
+    ]
+  },
+  "recommendation": "revise",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "backend/tests/bookmark-priority-integration.test.mjs",
+      "line": 9,
+      "text": "The test enables destructive, unqualified deletes based only on the database name and ignores ZF7_TEST_DATABASE_URL when configuring the pool; use and validate an explicit disposable connection target and clean only test-owned records in finally."
     },
     {
-      "type": "test_run",
-      "command": "pnpm test",
-      "exitCode": 127,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "pnpm is not installed."
+      "severity": "medium",
+      "file": "backend/tests/bookmark-priority-integration.test.mjs",
+      "line": 13,
+      "text": "Live PostgreSQL coverage is skipped, and current tests do not prove existing-row backfill, database constraint behavior, invalid update handling, or API-level database failure/rollback; add isolated integration cases and run them."
     }
+  ],
+  "pathsTouched": [
+    ".zerovity/out/review.md",
+    ".zerovity/out/security.md",
+    ".zerovity/out/test-gaps.md",
+    ".zerovity/out/result.json"
   ],
   "repos": [
     {
       "repo": "vik10/bookmark-app",
       "changed": true,
-      "validation": "skipped",
-      "logPath": ".zerovity/out/validation.log",
-      "note": "Runnable tests/lints/builds pass. Live PostgreSQL integration was not executed because disposable server initialization was denied."
+      "validation": "fail",
+      "note": "Unit/component/E2E tests, lint, and builds passed; database coverage was skipped and a critical integration-test safety finding remains."
     }
-  ],
-  "testCoverage": {
-    "run": [
-      "Node priority schema/repository/migration/database-failure tests",
-      "Vitest form/badge/import behavior tests",
-      "Playwright 320/390/768/1440 responsive create/edit tests",
-      "Frontend/backend lint",
-      "Frontend/backend build"
-    ],
-    "skipped": [
-      {
-        "test": "Live PostgreSQL migration/API/persistence",
-        "reason": "The runner denied initdb/server launch; no existing database or external resource was used."
-      },
-      {
-        "test": "pnpm test",
-        "reason": "pnpm is not installed."
-      }
-    ]
-  },
-  "recommendation": "accept",
-  "findings": [
-    {
-      "severity": "medium",
-      "text": "Live PostgreSQL migration/backfill/API/persistence integration remains unexecuted because disposable server initialization was denied."
-    },
-    {
-      "severity": "medium",
-      "text": "The dependency install reported 19 vulnerabilities (12 moderate, 5 high, 2 critical); no breaking dependency upgrades were applied."
-    }
-  ],
-  "triage": {
-    "complexity": "M",
-    "risk": "medium",
-    "skipSpec": false
-  },
-  "pathsTouched": [
-    "shared/schemas/bookmark.schema.ts",
-    "shared/types/boomark.type.ts",
-    "backend/migrations/1795000000000_add-bookmark-priority.ts",
-    "backend/migrations/bookmark-priority-operations.mjs",
-    "backend/migrations/bookmark-priority-operations.d.mts",
-    "backend/src/controllers/bookmark.controller.ts",
-    "backend/src/services/bookmark.service.ts",
-    "backend/src/repositories/bookmark.repository.ts",
-    "backend/src/server.ts",
-    "backend/tests/bookmark-priority-behavior.test.mjs",
-    "backend/tests/bookmark-priority-integration.test.mjs",
-    "backend/tests/bookmark-priority-migration.test.mjs",
-    "frontend/src/api/bookmark-api.ts",
-    "frontend/src/pages/Dashboard/BookmarkDrawerForm.tsx",
-    "frontend/src/pages/Dashboard/BookmarkListItem.tsx",
-    "frontend/src/pages/Dashboard/Dashboard.tsx",
-    "frontend/src/pages/Dashboard/use-dashboard-controller.ts",
-    "frontend/src/pages/Dashboard/use-bulk-bookmark-import-controller.ts",
-    "frontend/src/pages/Dashboard/bookmark-priority.mjs",
-    "frontend/src/pages/Dashboard/bookmark-priority.d.mts",
-    "frontend/tests/BookmarkDrawerForm.test.tsx",
-    "frontend/tests/BookmarkListItem.test.tsx",
-    "frontend/tests/BulkBookmarkImportController.test.tsx",
-    "frontend/e2e/bookmark-priority.spec.ts",
-    "frontend/vitest.config.ts",
-    "playwright.config.ts",
-    "package.json",
-    "frontend/package.json"
   ]
 }

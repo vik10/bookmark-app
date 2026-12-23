@@ -1,25 +1,27 @@
 # ZF-7 independent review
 
-**Recommendation: revise.** The previously reported uncontrolled Priority Select is fixed with React Hook Form `Controller`; current component tests confirm the create default and edit value. The implementation covers the requested priority flow, but the added tests still do not prove the API/database acceptance criteria or create/edit submission behavior, and the responsive acceptance criterion at 320 px remains unchecked.
+**Recommendation: revise.** The earlier create/edit submission and 320 px responsive findings are fixed: Playwright now submits both flows, checks their priority payloads, and passes at 320, 390, 768, and 1440 px. However, the conditional PostgreSQL test can erase all rows from any configured database named `bookmark_test`, and the live migration/API criteria remain unverified in this environment.
 
 ## Findings
 
 | Severity | Location | Finding and fix |
 |---|---|---|
-| medium | `backend/tests/bookmark-priority-behavior.test.mjs:62` | The tests validate the schema and mock repository calls, but do not invoke API handlers, run the migration against PostgreSQL, or exercise database failure/rollback and importer failure cases required by AC1–AC12. Add route and migration integration tests against an approved disposable database plus importer behavior tests; do not use an existing database. |
-| medium | `frontend/e2e/bookmark-priority.spec.ts:89` | The browser test checks initial labels/options, selects High, then cancels; it never asserts create/update request payloads or edits a bookmark, and its configured mobile viewport is 390 px rather than the spec's 320 px, without checking badge clipping. Submit create and edit flows and assert request bodies/state, then add 320 px form and card visibility/clipping assertions. |
+| critical | `backend/tests/bookmark-priority-integration.test.mjs:9-35,140-145` | The test opts in based only on the database name, ignores `ZF7_TEST_DATABASE_URL` when configuring the pool, and issues unqualified deletes from every row in five tables. Require and use an explicit disposable connection target, fail closed unless its identity is verified, and clean only test-owned records in a `finally` block. |
+| medium | `backend/tests/bookmark-priority-integration.test.mjs:13,23-35,70-90` | PostgreSQL/API coverage was skipped; the migration test only asserts builder calls, while the integration test deletes existing rows after migration and does not test backfill, invalid update, database-error HTTP behavior, or update rollback/readback. Add isolated integration assertions for these ACs and run them against the approved disposable database. |
 
 ## Criteria status
 
 | Criteria | Status |
 |---|---|
-| AC1–AC4 | Schema accepts the three lowercase values and rejects invalid values; repository tests check parameter values. API response, HTTP 400/no-write, and database-unavailable outcomes were not tested. |
-| AC5–AC6 | Migration helper tests assert non-null/default/check and rollback operations, but migration execution, backfill, and database constraint inspection were not tested. |
-| AC7–AC9 | Create default and update repository parameters are covered at unit level; API read round-trip and database rejection/rollback are untested. |
-| AC10–AC12 | Import code and bulk repository force Medium, but spreadsheet import persistence and import-endpoint failure handling are untested. |
-| AC13 | Component test confirms Medium default and all three options. |
-| AC14–AC16 | Component test confirms the edit value; browser test does not submit create/update requests or exercise the edit flow. |
-| AC17–AC18 | Rendered component tests confirm visible priority text and accessible labels; semantic MUI colors are checked in the badge mapper. |
-| AC19–AC20 | Playwright passed at 1440×900, 768×1024, and 390×844 and checks form page overflow; the required 320 px checks and explicit card badge clipping checks are absent. |
+| AC1–AC3 | Integration test source covers valid create/list and invalid create; it was skipped, and invalid updates are not covered. |
+| AC4 | Repository mocks prove errors reject, but no API response/database persistence failure case ran. |
+| AC5–AC6 | Migration helper assertions cover intended operations; no real backfill/constraint inspection ran, and the integration setup removes existing rows after applying the migration. |
+| AC7 | Create-default schema test passes; API create/read integration source was skipped. |
+| AC8–AC9 | Repository update parameter/error mocks pass; no post-update readback or persisted-state check after API/database failure ran. |
+| AC10–AC12 | Import UI tests verify Medium payload and the existing failure message/no success count; bulk API persistence was skipped, and spreadsheet persistence itself is not exercised. |
+| AC13 | Component test verifies the Medium default and exact three options. |
+| AC14–AC16 | Playwright submits create and edit flows, checks `high` payloads, and verifies the existing `low` selection and updated badge. |
+| AC17–AC18 | Component and badge-mapper tests verify visible labels, semantic colors, and accessible names. |
+| AC19–AC20 | Playwright passes at 320×740 and 1440×900, checks form/card visibility and page overflow; the Low badge is explicitly bounded within the viewport. |
 
-The prior high finding on the uncontrolled Select is closed. `npm test`, `npm run test:e2e`, both application lint commands, and both application builds passed. The required `pnpm test` could not run because `pnpm` is unavailable. No approved PostgreSQL test database was available, so no database operations were attempted.
+`npm test`, `npm run test:e2e`, both application lint commands, and both application builds passed. `npm test` skipped the PostgreSQL integration test because no disposable test database was configured. The required `pnpm test` was not run; recorded runner evidence says `pnpm` is unavailable. No database operations were attempted.

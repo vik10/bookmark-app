@@ -1,7 +1,7 @@
-# ZF-7 security scan
+# ZF-7 security review
 
-**Result: no security findings in the feature code.**
+## Finding
 
-Reviewed changed input validation, authenticated controller paths, repository data access, SQL writes, migration, spreadsheet import, badge rendering, and dependency changes. Priority is constrained to the lowercase enum at the API schema boundary; SQL values remain parameterized; update access remains scoped to the authenticated `userId`; bulk creation overwrites supplied priority with `medium`; and import parsing does not map a Priority column into the payload. No new endpoint, secret, sensitive output, or runtime dependency was introduced. Added packages are test tooling.
+**Critical — test database targeting and cleanup** (`backend/tests/bookmark-priority-integration.test.mjs:9-35,140-145`). The opt-in checks only for a database name of `bookmark_test`. Although it reads `ZF7_TEST_DATABASE_URL`, the application pool uses separate `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, and `DATABASE_PASSWORD` values, so the test URL's server and credentials are not used. Once enabled, the test deletes all rows from `bookmark_tags`, `bookmark_shares`, `bookmarks`, `user_sessions`, and `users`, both before and after the scenario. A configured non-disposable server with that database name could therefore lose unrelated data. Use and validate an explicit disposable connection target, reject unverified targets, and scope cleanup to records created by the test in a `finally` block.
 
-Separately, the dependency installation reported 19 vulnerabilities (12 moderate, 5 high, 2 critical), as noted in the work-item context. This is recorded as an existing dependency-audit warning, not a finding attributable to the priority code; no automatic dependency upgrades were made.
+The feature's priority validation uses a lowercase enum; SQL values are parameterized; existing ownership checks remain server-side; and bulk creation overwrites supplied priority with Medium. No separate feature-code security issue was identified. The repository's earlier dependency-install report noted 19 vulnerabilities (12 moderate, 5 high, 2 critical); they are unrelated to this feature and were not automatically upgraded.
