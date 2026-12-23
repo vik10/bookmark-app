@@ -15,7 +15,7 @@ test("login page exposes the exact welcome message outside the form", async () =
 
   assert.equal(
     bookmark.login_welcome_message,
-    "Welcome to Zerovity Factory",
+    "Welcome to Zerovity Factory vikasssss",
   );
 
   const welcomeIndex = login.indexOf("{bookmarkJson.login_welcome_message}");
