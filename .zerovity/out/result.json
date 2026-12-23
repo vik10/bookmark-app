@@ -1,14 +1,69 @@
 {
   "status": "done",
-  "summary": "Completed the ZF-7 product and technical specification with testable acceptance criteria for priority values, defaults, migration, imports, editing, badges, and responsive layouts.",
+  "summary": "Implemented bookmark priority across the shared schema, API/repository, migration, bulk import, create/edit form, and bookmark cards.",
   "artifacts": [
     {
-      "path": ".zerovity/out/spec.md",
-      "type": "specification"
+      "path": ".zerovity/out/evidence.md",
+      "type": "evidence"
     },
     {
-      "path": ".zerovity/out/result.json",
-      "type": "phase result"
+      "path": ".zerovity/out/validation.log",
+      "type": "validation log"
+    },
+    {
+      "path": ".zerovity/out/test.log",
+      "type": "test log"
+    }
+  ],
+  "evidence": [
+    {
+      "type": "test_run",
+      "command": "node --test backend/tests/bookmark-priority.integration.test.mjs frontend/tests/bookmark-priority.test.mjs frontend/tests/login-welcome.test.mjs",
+      "exitCode": 0,
+      "logPath": ".zerovity/out/test.log"
+    },
+    {
+      "type": "validation",
+      "command": "npm install --offline --no-package-lock --ignore-scripts",
+      "exitCode": 1,
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Dependency restore unavailable because required packages were not cached."
+    }
+  ],
+  "repos": [
+    {
+      "repo": "vik10/bookmark-app",
+      "changed": true,
+      "validation": "skipped",
+      "logPath": ".zerovity/out/test.log",
+      "note": "Priority source and static integration tests pass; npm builds/lints could not run because dependencies are unavailable."
+    }
+  ],
+  "testCoverage": {
+    "run": [
+      "Priority schema, migration, bulk, update, form, edit, card, and accessibility source tests",
+      "Existing login welcome test"
+    ],
+    "skipped": [
+      {
+        "test": "Live database create/update/migration integration tests",
+        "reason": "PostgreSQL and application dependencies are unavailable."
+      },
+      {
+        "test": "Live spreadsheet and bulk-endpoint integration tests",
+        "reason": "No running application or import integration environment was available."
+      },
+      {
+        "test": "320 px and 1440 px manual responsive checks",
+        "reason": "No browser automation or running app session was available."
+      }
+    ]
+  },
+  "recommendation": "accept",
+  "findings": [
+    {
+      "severity": "medium",
+      "text": "Frontend and backend build/lint checks could not run because node_modules is absent and npm dependencies are not cached offline."
     }
   ],
   "triage": {
@@ -16,17 +71,20 @@
     "risk": "medium",
     "skipSpec": false
   },
-  "recommendation": "accept",
   "pathsTouched": [
-    ".zerovity/out/spec.md",
-    ".zerovity/out/result.json"
-  ],
-  "repos": [
-    {
-      "repo": "vik10/bookmark-app",
-      "changed": true,
-      "validation": "skipped",
-      "note": "SPEC phase artifacts only; no production code or test suite was changed. Commit could not be completed: .zerovity is ignored and force-adding the required artifacts needs an interactive approval unavailable in this session."
-    }
+    "shared/schemas/bookmark.schema.ts",
+    "shared/types/boomark.type.ts",
+    "backend/migrations/1795000000000_add-bookmark-priority.ts",
+    "backend/src/controllers/bookmark.controller.ts",
+    "backend/src/services/bookmark.service.ts",
+    "backend/src/repositories/bookmark.repository.ts",
+    "backend/tests/bookmark-priority.integration.test.mjs",
+    "frontend/src/api/bookmark-api.ts",
+    "frontend/src/pages/Dashboard/BookmarkDrawerForm.tsx",
+    "frontend/src/pages/Dashboard/use-dashboard-controller.ts",
+    "frontend/src/pages/Dashboard/use-bulk-bookmark-import-controller.ts",
+    "frontend/src/pages/Dashboard/BookmarkListItem.tsx",
+    "frontend/tests/bookmark-priority.test.mjs",
+    "package.json"
   ]
 }
