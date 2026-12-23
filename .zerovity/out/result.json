@@ -1,94 +1,118 @@
 {
-  "status": "done",
-  "summary": "Independent review recommends revise: create/edit and 320 px browser findings are fixed, but the conditional database test can delete unrelated data and live migration/API criteria remain unverified.",
+  "status": "blocked",
+  "summary": "Hardened the PostgreSQL integration suite to require an explicit bookmark_test URL, configure the tested pool from that URL, and clean only test-owned records. Added migration/backfill, constraint, invalid-update, and API write-failure/rollback cases. Builds, lint, unit/component tests, and Playwright passed; live PostgreSQL cases remain unrun because no approved test URL is configured.",
   "artifacts": [
-    { "path": ".zerovity/out/review.md", "type": "review" },
-    { "path": ".zerovity/out/security.md", "type": "security review" },
-    { "path": ".zerovity/out/test-gaps.md", "type": "test-gap analysis" },
-    { "path": ".zerovity/out/result.json", "type": "phase result" }
+    {
+      "path": ".zerovity/out/evidence.md",
+      "type": "evidence"
+    },
+    {
+      "path": ".zerovity/out/validation.log",
+      "type": "validation log"
+    },
+    {
+      "path": ".zerovity/out/test.log",
+      "type": "test log"
+    },
+    {
+      "path": ".zerovity/out/result.json",
+      "type": "phase result"
+    }
   ],
   "evidence": [
+    {
+      "type": "build",
+      "command": "npm --prefix frontend run build",
+      "exitCode": 0,
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Passed; Vite reported the existing large-chunk advisory."
+    },
+    {
+      "type": "build",
+      "command": "npm --prefix backend run build",
+      "exitCode": 0,
+      "logPath": ".zerovity/out/validation.log",
+      "note": "TypeScript compilation and backend bundle passed."
+    },
+    {
+      "type": "lint",
+      "command": "npm --prefix frontend run lint",
+      "exitCode": 0,
+      "logPath": ".zerovity/out/validation.log"
+    },
+    {
+      "type": "lint",
+      "command": "npm --prefix backend run lint",
+      "exitCode": 0,
+      "logPath": ".zerovity/out/validation.log"
+    },
     {
       "type": "test_run",
       "command": "npm test",
       "exitCode": 0,
-      "note": "10 Node tests and 4 Vitest tests passed; the PostgreSQL integration test was skipped."
+      "logPath": ".zerovity/out/validation.log",
+      "note": "11 Node tests and 4 Vitest tests passed; the live PostgreSQL test skipped."
     },
     {
       "type": "test_run",
       "command": "npm run test:e2e",
       "exitCode": 0,
-      "note": "All four viewport projects passed: 1440x900, 768x1024, 390x844, and 320x740."
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Four Playwright viewport projects passed: 320x740, 390x844, 768x1024, and 1440x900."
     },
     {
-      "type": "lint",
-      "command": "npm --prefix frontend run lint",
-      "exitCode": 0
-    },
-    {
-      "type": "lint",
-      "command": "npm --prefix backend run lint",
-      "exitCode": 0
-    },
-    {
-      "type": "build",
-      "command": "npm --prefix frontend run build",
+      "type": "test_run",
+      "command": "npx tsx --test backend/tests/bookmark-priority-integration.test.mjs backend/tests/test-database-target.test.mjs",
       "exitCode": 0,
-      "note": "Build passed with the existing large-chunk warning."
-    },
-    {
-      "type": "build",
-      "command": "npm --prefix backend run build",
-      "exitCode": 0
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Target guard passed; PostgreSQL suite skipped without ZF7_TEST_DATABASE_URL."
     }
   ],
   "testCoverage": {
     "run": [
-      "npm test",
-      "npm run test:e2e",
+      "npm --prefix frontend run build",
+      "npm --prefix backend run build",
       "npm --prefix frontend run lint",
       "npm --prefix backend run lint",
-      "npm --prefix frontend run build",
-      "npm --prefix backend run build"
+      "npm test",
+      "npm run test:e2e",
+      "npx tsx --test backend/tests/bookmark-priority-integration.test.mjs backend/tests/test-database-target.test.mjs"
     ],
     "skipped": [
       {
-        "test": "PostgreSQL API, migration/backfill, and persisted failure integration",
-        "reason": "No disposable database target was configured; the conditional test was skipped, and its targeting/cleanup guard is unsafe."
+        "test": "PostgreSQL priority migration/backfill, API persistence, database constraint, invalid update, and API write-failure/rollback cases",
+        "reason": "ZF7_TEST_DATABASE_URL was not configured. Per repository validation instructions, no database was provisioned and no credentials were requested."
       },
       {
         "test": "pnpm test",
-        "reason": "Recorded runner evidence says pnpm is unavailable; npm test ran the configured tests."
+        "reason": "A prior run recorded pnpm unavailable (exit 127); npm test is the configured root test command and passed."
       }
     ]
   },
   "recommendation": "revise",
   "findings": [
     {
-      "severity": "critical",
-      "file": "backend/tests/bookmark-priority-integration.test.mjs",
-      "line": 9,
-      "text": "The test enables destructive, unqualified deletes based only on the database name and ignores ZF7_TEST_DATABASE_URL when configuring the pool; use and validate an explicit disposable connection target and clean only test-owned records in finally."
-    },
-    {
       "severity": "medium",
       "file": "backend/tests/bookmark-priority-integration.test.mjs",
-      "line": 13,
-      "text": "Live PostgreSQL coverage is skipped, and current tests do not prove existing-row backfill, database constraint behavior, invalid update handling, or API-level database failure/rollback; add isolated integration cases and run them."
+      "text": "Live PostgreSQL assertions have been added but were not executed because no approved bookmark_test connection URL is configured. Run the conditional suite against that disposable target before treating database-backed acceptance criteria as verified."
     }
   ],
   "pathsTouched": [
-    ".zerovity/out/review.md",
-    ".zerovity/out/security.md",
-    ".zerovity/out/test-gaps.md",
+    "backend/tests/bookmark-priority-integration.test.mjs",
+    "backend/tests/test-database-target.mjs",
+    "backend/tests/test-database-target.test.mjs",
+    ".zerovity/out/evidence.md",
+    ".zerovity/out/validation.log",
+    ".zerovity/out/test.log",
     ".zerovity/out/result.json"
   ],
   "repos": [
     {
       "repo": "vik10/bookmark-app",
       "changed": true,
-      "validation": "fail",
-      "note": "Unit/component/E2E tests, lint, and builds passed; database coverage was skipped and a critical integration-test safety finding remains."
+      "validation": "skipped",
+      "logPath": ".zerovity/out/validation.log",
+      "note": "All locally runnable build, lint, unit/component, and browser checks passed. PostgreSQL integration remains unrun due the missing approved test URL."
     }
   ]
 }
