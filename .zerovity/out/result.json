@@ -1,6 +1,6 @@
 {
   "status": "blocked",
-  "summary": "Implemented ZF-7 priority behavior and completed all runnable tests. PostgreSQL live integration remains blocked because the runner denied disposable PostgreSQL server initialization despite local binaries.",
+  "summary": "ZF-7 implementation and all runnable unit, component, e2e, lint, and build checks are complete. Live PostgreSQL migration/API integration remains blocked because the runner denied disposable server initialization.",
   "artifacts": [
     {
       "path": ".zerovity/out/evidence.md",
@@ -20,15 +20,13 @@
       "type": "test_run",
       "command": "npm test",
       "exitCode": 0,
-      "logPath": ".zerovity/out/test.log",
-      "note": "10 runnable Node tests pass; live PostgreSQL integration skips."
+      "logPath": ".zerovity/out/test.log"
     },
     {
       "type": "test_run",
       "command": "npx playwright test",
       "exitCode": 0,
-      "logPath": ".zerovity/out/test.log",
-      "note": "4 viewport projects pass."
+      "logPath": ".zerovity/out/test.log"
     },
     {
       "type": "lint",
@@ -53,6 +51,13 @@
       "command": "npm --prefix backend run build",
       "exitCode": 0,
       "logPath": ".zerovity/out/validation.log"
+    },
+    {
+      "type": "test_run",
+      "command": "pnpm test",
+      "exitCode": 127,
+      "logPath": ".zerovity/out/validation.log",
+      "note": "pnpm is not installed."
     }
   ],
   "repos": [
@@ -61,21 +66,25 @@
       "changed": true,
       "validation": "skipped",
       "logPath": ".zerovity/out/validation.log",
-      "note": "All runnable checks pass. Live PostgreSQL integration is blocked by runner approval for disposable server initialization."
+      "note": "Runnable tests/lints/builds pass. Live PostgreSQL integration is blocked by runner denial of disposable server initialization."
     }
   ],
   "testCoverage": {
     "run": [
-      "Priority schema and repository behavior",
-      "Database failure rejection",
-      "Migration operations",
-      "Vitest form/badge/import behavior",
-      "Playwright create/edit and responsive behavior"
+      "Node priority schema/repository/migration/database-failure tests",
+      "Vitest form/badge/import behavior tests",
+      "Playwright create/edit and 320/390/768/1440 responsive tests",
+      "Frontend/backend lint",
+      "Frontend/backend build"
     ],
     "skipped": [
       {
         "test": "Live PostgreSQL migration/API/persistence",
         "reason": "The runner denied initdb/server launch; no existing database or external resource was used."
+      },
+      {
+        "test": "pnpm test",
+        "reason": "pnpm is not installed."
       }
     ]
   },
@@ -83,11 +92,11 @@
   "findings": [
     {
       "severity": "medium",
-      "text": "Live PostgreSQL migration/backfill/API integration remains unexecuted because disposable PostgreSQL server initialization was denied."
+      "text": "Live PostgreSQL migration/backfill/API/persistence integration remains unexecuted because disposable server initialization was denied."
     },
     {
       "severity": "medium",
-      "text": "The full dependency tree previously reported 19 vulnerabilities (12 moderate, 5 high, 2 critical); production-only npm audit reported 6 (1 moderate, 5 high). No breaking upgrades were applied."
+      "text": "The dependency install reported 19 vulnerabilities (12 moderate, 5 high, 2 critical); no breaking dependency upgrades were applied."
     }
   ],
   "triage": {
@@ -96,10 +105,33 @@
     "skipSpec": false
   },
   "pathsTouched": [
+    "shared/schemas/bookmark.schema.ts",
+    "shared/types/boomark.type.ts",
+    "backend/migrations/1795000000000_add-bookmark-priority.ts",
+    "backend/migrations/bookmark-priority-operations.mjs",
+    "backend/migrations/bookmark-priority-operations.d.mts",
+    "backend/src/controllers/bookmark.controller.ts",
+    "backend/src/services/bookmark.service.ts",
+    "backend/src/repositories/bookmark.repository.ts",
     "backend/src/server.ts",
     "backend/tests/bookmark-priority-behavior.test.mjs",
     "backend/tests/bookmark-priority-integration.test.mjs",
+    "backend/tests/bookmark-priority-migration.test.mjs",
+    "frontend/src/api/bookmark-api.ts",
+    "frontend/src/pages/Dashboard/BookmarkDrawerForm.tsx",
+    "frontend/src/pages/Dashboard/BookmarkListItem.tsx",
+    "frontend/src/pages/Dashboard/Dashboard.tsx",
+    "frontend/src/pages/Dashboard/use-dashboard-controller.ts",
+    "frontend/src/pages/Dashboard/use-bulk-bookmark-import-controller.ts",
+    "frontend/src/pages/Dashboard/bookmark-priority.mjs",
+    "frontend/src/pages/Dashboard/bookmark-priority.d.mts",
+    "frontend/tests/BookmarkDrawerForm.test.tsx",
+    "frontend/tests/BookmarkListItem.test.tsx",
+    "frontend/tests/BulkBookmarkImportController.test.tsx",
+    "frontend/e2e/bookmark-priority.spec.ts",
+    "frontend/vitest.config.ts",
+    "playwright.config.ts",
     "package.json",
-    "package-lock.json"
+    "frontend/package.json"
   ]
 }
