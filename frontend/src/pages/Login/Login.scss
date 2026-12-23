@@ -27,3 +27,15 @@
   align-items: center;
   gap: 20px;
 }
+
+@media (max-width: 480px) {
+  .login-container {
+    width: 100%;
+    max-width: calc(100% - 32px);
+    padding: 24px 20px;
+  }
+
+  .login-welcome {
+    font-size: 1.5rem;
+  }
+}

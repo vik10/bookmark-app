@@ -32,3 +32,40 @@ test("login page exposes the exact welcome message outside the form", async () =
     "welcome heading is outside the login form",
   );
 });
+
+test("login welcome remains within desktop and mobile viewports", async () => {
+  const scss = await readFile(
+    new URL("frontend/src/pages/Login/Login.scss", root),
+    "utf8",
+  );
+
+  assert.match(scss, /width:\s*min\(400px,\s*calc\(100%\s+-\s+32px\)\)/);
+  assert.match(scss, /box-sizing:\s*border-box/);
+  assert.match(scss, /overflow-wrap:\s*break-word/);
+  assert.match(
+    scss,
+    /@media\s*\(max-width:\s*480px\)[\s\S]*\.login-container[\s\S]*width:\s*100%/,
+  );
+});
+
+test("login request and navigation behavior remains unchanged", async () => {
+  const login = await readFile(
+    new URL("frontend/src/pages/Login/Login.tsx", root),
+    "utf8",
+  );
+
+  assert.match(login, /await\s+loginUser\(data\)/);
+  assert.match(login, /navigate\("\/dashboard"\)/);
+  assert.match(login, /catch\s+\(error\)/);
+  assert.match(login, /setError\("root"/);
+
+  const tryBlock = login.match(/try\s*\{([\s\S]*?)\}\s*catch\s*\(error\)/);
+  assert.ok(tryBlock, "successful login block is preserved");
+  assert.match(tryBlock[1], /await\s+loginUser\(data\)/);
+  assert.match(tryBlock[1], /navigate\("\/dashboard"\)/);
+
+  const catchBlock = login.match(/catch\s*\(error\)\s*\{([\s\S]*?)\}\s*\n\s*\}\s*;/);
+  assert.ok(catchBlock, "login failure block is preserved");
+  assert.match(catchBlock[1], /setError\("root"/);
+  assert.doesNotMatch(catchBlock[1], /navigate\("\/dashboard"\)/);
+});
