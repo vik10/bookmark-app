@@ -1,52 +1,104 @@
 {
   "status": "done",
-  "summary": "Produced the ZF-6 SPEC for the exact login welcome text, responsive placement, login-preservation checks, and successful frontend build.",
+  "summary": "Updated the login welcome copy to the exact ZF-6 text and strengthened the existing focused test. The frontend build and lint pass, and the focused welcome test passes. Browser-only manual acceptance checks could not be performed because browser access was unavailable.",
   "questions": [],
   "artifacts": [
     {
-      "path": ".zerovity/out/spec.md",
-      "type": "spec"
+      "path": ".zerovity/out/evidence.md",
+      "type": "evidence"
+    },
+    {
+      "path": ".zerovity/out/validation.log",
+      "type": "log"
     }
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "type": "test_run",
+      "command": "node --test frontend/tests/login-welcome.test.mjs",
+      "exitCode": 0,
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Focused welcome test passed"
+    },
+    {
+      "type": "lint",
+      "command": "npm --prefix frontend run lint",
+      "exitCode": 0,
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Frontend ESLint passed"
+    },
+    {
+      "type": "build",
+      "command": "npm --prefix frontend run build",
+      "exitCode": 0,
+      "logPath": ".zerovity/out/validation.log",
+      "note": "TypeScript and Vite production build passed"
+    }
+  ],
   "repos": [
     {
       "repo": "vik10/bookmark-app",
-      "changed": false,
-      "validation": "skipped",
-      "note": "SPEC phase only; no production or test code was changed."
+      "changed": true,
+      "validation": "pass",
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Build, lint, and focused test pass; browser manual checks unavailable"
     }
   ],
   "testCoverage": {
-    "run": [],
+    "run": [
+      "node --test frontend/tests/login-welcome.test.mjs"
+    ],
     "skipped": [
       {
-        "test": "Frontend build and welcome behavior tests",
-        "reason": "Validation is owned by the BUILD/VERIFY phases for this SPEC artifact."
+        "test": "Desktop/mobile browser screenshots",
+        "reason": "No browser executable or interactive browser permission was available"
+      },
+      {
+        "test": "Login success/failure manual smoke tests",
+        "reason": "No browser executable or interactive browser permission was available"
       }
     ]
   },
   "recommendation": "accept",
+  "findings": [
+    {
+      "severity": "medium",
+      "text": "Browser-only AC2, AC4, AC5, AC6, AC7, and AC8 could not be executed because browser access was unavailable."
+    }
+  ],
   "triage": {
     "complexity": "S",
     "risk": "low",
     "skipSpec": false
   },
   "pathsTouched": [
-    ".zerovity/out/spec.md"
+    "bookmark.json",
+    "frontend/tests/login-welcome.test.mjs"
   ],
   "tasks": [
     {
       "id": "zf-6-welcome-copy",
-      "title": "Update the login welcome copy and preserve login behavior",
+      "title": "Add the exact ZF-6 login welcome text",
       "paths": [
         "bookmark.json",
-        "frontend/src/pages/Login/Login.tsx",
-        "frontend/src/pages/Login/Login.scss",
         "frontend/tests/login-welcome.test.mjs"
       ],
       "repo": "vik10/bookmark-app",
-      "details": "Set the exact ZF-6 welcome text, preserve it above and outside the form, verify desktop/mobile rendering, preserve login behavior, update the focused test, and run the frontend build."
+      "details": "Updated the message catalog value and exact-value test; existing login component behavior remains unchanged."
     }
-  ]
+  ],
+  "candidateScore": [],
+  "knowledgeRefs": [
+    {
+      "id": "ZF-6",
+      "version": "Draft",
+      "usedFor": "Approved specification source"
+    }
+  ],
+  "guardrails": {
+    "ran": true,
+    "version": "repo-validation",
+    "findings": [],
+    "unavailable": "Browser automation/manual smoke checks"
+  }
 }
