@@ -1,0 +1,127 @@
+{
+  "status": "needs_input",
+  "summary": "The ZSF-7 request is clear at feature level, and the repository surfaces for create, edit, list, API, and persistence are identified. Exact priority value casing, existing/bulk-import behavior, and badge presentation remain decision gaps.",
+  "questions": [
+    {
+      "id": "priority-values",
+      "text": "Should the Priority API and database values use High/Medium/Low or high/medium/low?",
+      "options": [
+        "High/Medium/Low",
+        "high/medium/low"
+      ],
+      "why": "This defines the shared Zod enum, database constraint/value representation, and frontend request payload contract.",
+      "kind": "decision"
+    },
+    {
+      "id": "priority-existing-and-import",
+      "text": "Should existing bookmarks be backfilled to Medium, and should bulk spreadsheet imports accept a Priority column or assign Medium by default?",
+      "options": [
+        "Backfill existing to Medium; accept a Priority import column",
+        "Backfill existing to Medium; always use Medium on import",
+        "A different rule for existing and imported bookmarks"
+      ],
+      "why": "This determines migration/backfill behavior and whether the existing bulk-import parser and import contract must change.",
+      "kind": "decision"
+    },
+    {
+      "id": "priority-badge-design",
+      "text": "What exact High/Medium/Low badge colors and accessible labels should the UI use?",
+      "why": "The ticket specifies red/yellow/green badges but not exact shades, text treatment, or accessibility conventions.",
+      "kind": "decision"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".zerovity/out/triage.md",
+      "type": "markdown"
+    }
+  ],
+  "evidence": [
+    {
+      "type": "repo_search",
+      "note": "Repository search found bookmark create/edit/list/card, shared schema/type, repository, service, controller, route, and migration surfaces; no existing Priority references."
+    },
+    {
+      "type": "linked_ticket",
+      "note": "ZSF-7 ticket text was available in CONTEXT.md. Direct Jira fetch was unavailable because interactive approval was not permitted."
+    }
+  ],
+  "repos": [
+    {
+      "repo": "vik10/bookmark-app",
+      "changed": false,
+      "validation": "skipped",
+      "note": "INTENT-only investigation; no production code or tests changed."
+    }
+  ],
+  "testCoverage": {
+    "run": [],
+    "skipped": [
+      {
+        "test": "Bookmark priority tests",
+        "reason": "No implementation or spec exists yet, and this phase is not allowed to change production code."
+      }
+    ]
+  },
+  "recommendation": "revise",
+  "findings": [
+    {
+      "severity": "medium",
+      "file": "shared/schemas/bookmark.schema.ts",
+      "text": "The shared bookmark create schema has no Priority contract or default."
+    },
+    {
+      "severity": "medium",
+      "file": "frontend/src/pages/Dashboard/use-dashboard-controller.ts",
+      "text": "Create/edit form state does not include Priority."
+    },
+    {
+      "severity": "medium",
+      "file": "backend/src/repositories/bookmark.repository.ts",
+      "text": "Database insert, update, and list queries do not include a Priority column."
+    },
+    {
+      "severity": "low",
+      "text": "No existing bookmark or backend automated tests were found."
+    }
+  ],
+  "triage": {
+    "complexity": "M",
+    "risk": "medium",
+    "skipSpec": false
+  },
+  "pathsTouched": [
+    "shared/schemas/bookmark.schema.ts",
+    "shared/types/boomark.type.ts",
+    "frontend/src/api/bookmark-api.ts",
+    "frontend/src/pages/Dashboard/BookmarkDrawerForm.tsx",
+    "frontend/src/pages/Dashboard/use-dashboard-controller.ts",
+    "frontend/src/pages/Dashboard/BookmarkListItem.tsx",
+    "frontend/src/pages/Dashboard/use-bulk-bookmark-import-controller.ts",
+    "backend/migrations/",
+    "backend/src/routes/bookmark.routes.ts",
+    "backend/src/controllers/bookmark.controller.ts",
+    "backend/src/services/bookmark.service.ts",
+    "backend/src/repositories/bookmarks.type.ts",
+    "backend/src/repositories/bookmark.repository.ts"
+  ],
+  "tasks": [
+    {
+      "id": "define-priority-contract",
+      "title": "Resolve Priority values and default/backfill/import behavior",
+      "paths": [
+        "shared/schemas/bookmark.schema.ts",
+        "backend/migrations/"
+      ],
+      "repo": "vik10/bookmark-app",
+      "details": "Blocked until the business contract questions are answered."
+    }
+  ],
+  "knowledgeRefs": [
+    {
+      "id": "01MAH8GTVK93KYNR1QTD23PBYZ",
+      "version": "v1",
+      "usedFor": "ZSF-7 request evidence"
+    }
+  ]
+}
