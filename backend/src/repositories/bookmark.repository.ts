@@ -10,17 +10,17 @@ import { UpdateBookmarkType } from "./bookmarks.type";
 export const insertBookmark = async (
   data: CreateBookmarkType & { userId: number },
 ) => {
-  const { title, url, description, userId, tagIds = [] } = data;
+  const { title, url, description, priority, userId, tagIds = [] } = data;
 
   const bookmark = await pool.query(
     `INSERT
      INTO bookmarks
-       (title, url, description, user_id)
+       (title, url, description, priority, user_id)
      VALUES
-       ($1, $2, $3, $4)
+       ($1, $2, $3, $4, $5)
      RETURNING
-       id`,
-    [title, url, description, userId],
+       id, priority`,
+    [title, url, description, priority, userId],
   );
 
   if (tagIds.length > 0) {
@@ -103,6 +103,7 @@ export const getBookmarksByUserId = async (
                   b.url,
                   b.description,
                   b.is_read,
+                  b.priority,
                   b.created_at,
                   CASE 
                     WHEN b.user_id = $1 
@@ -155,6 +156,7 @@ export const getBookmarkById = async (id: number, userId: number) => {
                   b.url,
                   b.description,
                   b.is_read,
+                  b.priority,
                   CASE
                     WHEN b.user_id = $2
                     THEN TRUE
@@ -185,7 +187,7 @@ export const getBookmarkById = async (id: number, userId: number) => {
 };
 
 export const updateBookmark = async (data: UpdateBookmarkType) => {
-  const { title, url, id, userId, tagIds } = data;
+  const { title, url, priority, id, userId, tagIds } = data;
   //just to remebr: i m using Transaction phase. As some query might fail so we can handle the sitation where eithr keep all chng on nothign
   const client = await pool.connect();
   try {
@@ -193,15 +195,17 @@ export const updateBookmark = async (data: UpdateBookmarkType) => {
 
     const query = `UPDATE bookmarks
                    SET title = $1,
-                       url = $2
-                   WHERE id = $3
-                     AND user_id = $4
+                       url = $2,
+                       priority = $3
+                   WHERE id = $4
+                     AND user_id = $5
                    RETURNING
-                    id,title,url,description`;
+                    id,title,url,description,priority`;
 
     const updatedBookmarkData = await client.query(query, [
       title,
       url,
+      priority,
       id,
       userId,
     ]);

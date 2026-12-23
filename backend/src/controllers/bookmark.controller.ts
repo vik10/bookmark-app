@@ -60,7 +60,7 @@ export const getBookmarkById = async (req: Request, res: Response) => {
 export const updateBookmark = async (req: Request, res: Response) => {
   const userId = getAuthenticatedUserId(req);
 
-  const { title, url, tagIds } = req.body;
+  const { title, url, tagIds, priority } = req.body;
   const id = Number(req.params.id);
   const updatedBookmark = await bookmarkService.updateBookmark({
     title,
@@ -68,6 +68,7 @@ export const updateBookmark = async (req: Request, res: Response) => {
     id,
     userId,
     tagIds,
+    priority,
   });
   res.status(200).json(updatedBookmark);
 };

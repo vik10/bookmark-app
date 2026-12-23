@@ -7,6 +7,9 @@
     "frontend",
     "shared"
   ],
+  "scripts": {
+    "test": "node --test backend/tests/*.test.mjs frontend/tests/*.test.mjs"
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "typescript-eslint": "^8.67.0"

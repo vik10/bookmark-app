@@ -6,6 +6,7 @@ export type Bookmark = {
   title: string;
   url: string;
   description?: string | null;
+  priority: "high" | "medium" | "low";
   created_at?: string;
   user_id?: number;
   is_read?: boolean | null;

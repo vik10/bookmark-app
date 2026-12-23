@@ -5,6 +5,7 @@ export const createBookmarkSchema = z.object({
   url: z.url("Enter a valid URl"),
   description: z.string().nullish(),
   tagIds: z.array(z.number().int()).optional(),
+  priority: z.enum(["high", "medium", "low"]).default("medium"),
 });
 
 export const createBulkBookmarkSchema = z.object({
