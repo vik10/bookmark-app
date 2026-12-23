@@ -1,0 +1,8 @@
+# ZF-1 Add a welcome message to the login page
+Status: Draft
+
+## 3. Requirements
+- R1. The system must implement "Add a welcome message to the login page".
+
+## 4. Acceptance criteria
+- AC1 (R1) Given the feature is enabled, when it is used, then the expected result occurs. Check: unit test.
