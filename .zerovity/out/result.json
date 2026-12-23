@@ -1,69 +1,80 @@
 {
   "status": "done",
-  "summary": "Updated the login welcome copy to the exact ZF-6 text and strengthened the existing focused test. The frontend build and lint pass, and the focused welcome test passes. Browser-only manual acceptance checks could not be performed because browser access was unavailable.",
+  "summary": "ZF-6 implementation matches the exact welcome copy and preserves the existing login structure and behavior. Build and lint pass; the focused welcome test passes. A medium test-gap finding remains because desktop/mobile rendering and login success/failure smoke behavior are not executed or proven.",
   "questions": [],
   "artifacts": [
     {
-      "path": ".zerovity/out/evidence.md",
-      "type": "evidence"
+      "path": ".zerovity/out/review.md",
+      "type": "markdown"
     },
     {
-      "path": ".zerovity/out/validation.log",
-      "type": "log"
+      "path": ".zerovity/out/security.md",
+      "type": "markdown"
+    },
+    {
+      "path": ".zerovity/out/test-gaps.md",
+      "type": "markdown"
     }
   ],
   "evidence": [
     {
-      "type": "test_run",
+      "type": "test",
       "command": "node --test frontend/tests/login-welcome.test.mjs",
       "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "Focused welcome test passed"
-    },
-    {
-      "type": "lint",
-      "command": "npm --prefix frontend run lint",
-      "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "Frontend ESLint passed"
+      "note": "The focused login welcome test passed."
     },
     {
       "type": "build",
       "command": "npm --prefix frontend run build",
       "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "TypeScript and Vite production build passed"
+      "note": "TypeScript and Vite production build passed."
+    },
+    {
+      "type": "lint",
+      "command": "npm --prefix frontend run lint",
+      "exitCode": 0,
+      "note": "Frontend ESLint passed."
+    },
+    {
+      "type": "test",
+      "command": "pnpm test",
+      "exitCode": 127,
+      "note": "Repository test command could not run because pnpm is unavailable."
     }
   ],
   "repos": [
     {
       "repo": "vik10/bookmark-app",
-      "changed": true,
-      "validation": "pass",
-      "logPath": ".zerovity/out/validation.log",
-      "note": "Build, lint, and focused test pass; browser manual checks unavailable"
+      "changed": false,
+      "validation": "fail",
+      "note": "Application code/build remains from the implementation commit; verification produced output files only. pnpm test was unavailable, but the focused test, build, and lint passed."
     }
   ],
+  "proposedRepos": [],
   "testCoverage": {
     "run": [
-      "node --test frontend/tests/login-welcome.test.mjs"
+      "node --test frontend/tests/login-welcome.test.mjs",
+      "npm --prefix frontend run build",
+      "npm --prefix frontend run lint"
     ],
     "skipped": [
       {
-        "test": "Desktop/mobile browser screenshots",
-        "reason": "No browser executable or interactive browser permission was available"
+        "test": "pnpm test",
+        "reason": "pnpm is not installed in the environment"
       },
       {
-        "test": "Login success/failure manual smoke tests",
-        "reason": "No browser executable or interactive browser permission was available"
+        "test": "Desktop and mobile browser smoke checks",
+        "reason": "No browser automation or recorded manual browser evidence was available"
       }
     ]
   },
-  "recommendation": "accept",
+  "recommendation": "revise",
   "findings": [
     {
       "severity": "medium",
-      "text": "Browser-only AC2, AC4, AC5, AC6, AC7, and AC8 could not be executed because browser access was unavailable."
+      "file": "frontend/tests/login-welcome.test.mjs",
+      "line": 6,
+      "text": "The suite proves catalog text and source ordering but does not prove rendered desktop/mobile visibility or unchanged login success/failure behavior; add viewport rendering assertions and login smoke coverage or recorded browser evidence."
     }
   ],
   "triage": {
@@ -72,33 +83,18 @@
     "skipSpec": false
   },
   "pathsTouched": [
-    "bookmark.json",
-    "frontend/tests/login-welcome.test.mjs"
+    ".zerovity/out/review.md",
+    ".zerovity/out/security.md",
+    ".zerovity/out/test-gaps.md",
+    ".zerovity/out/result.json"
   ],
-  "tasks": [
-    {
-      "id": "zf-6-welcome-copy",
-      "title": "Add the exact ZF-6 login welcome text",
-      "paths": [
-        "bookmark.json",
-        "frontend/tests/login-welcome.test.mjs"
-      ],
-      "repo": "vik10/bookmark-app",
-      "details": "Updated the message catalog value and exact-value test; existing login component behavior remains unchanged."
-    }
-  ],
+  "tasks": [],
   "candidateScore": [],
-  "knowledgeRefs": [
-    {
-      "id": "ZF-6",
-      "version": "Draft",
-      "usedFor": "Approved specification source"
-    }
-  ],
+  "knowledgeRefs": [],
   "guardrails": {
     "ran": true,
-    "version": "repo-validation",
+    "version": "1",
     "findings": [],
-    "unavailable": "Browser automation/manual smoke checks"
+    "unavailable": ""
   }
 }
