@@ -1,12 +1,17 @@
 {
   "status": "needs_input",
-  "summary": "Addressed the E2E/import coverage finding: create and edit requests are asserted, import endpoint failure is tested, and Playwright now checks 320 px clipping plus 390/768/1440 responsive layouts. Unit/component tests, lint, and builds pass. Live PostgreSQL integration remains blocked pending an approved disposable test database.",
+  "summary": "Added conditional real-PostgreSQL/Supertest integration coverage and database-failure tests. Runnable unit, component, Playwright, lint, and build checks pass. The live bookmark_test suite is safely skipped because no approved disposable database connection was available.",
   "questions": [
     {
-      "id": "approved-test-database",
-      "text": "Please confirm or provision an approved disposable PostgreSQL test database and authorize migration/test data operations confined to that database.",
+      "id": "bookmark-test-database",
+      "text": "Please provide the approved disposable bookmark_test database connection (ZF7_TEST_DATABASE_URL or DATABASE_HOST/PORT/USER/PASSWORD/DATABASE_NAME) and authorize this session to run the conditional migration/API suite.",
       "kind": "context_request",
-      "why": "Context states PostgreSQL test database availability is pending and prohibits destructive operations against existing databases. AC1-AC9 and database-backed AC11 integration checks require a safe database target. Do not send credentials in result.json."
+      "why": "The integration suite exists and refuses to run against any database except bookmark_test, but this environment could not authenticate to a local PostgreSQL server. Do not include secrets in result.json.",
+      "options": [
+        "Provide ZF7_TEST_DATABASE_URL",
+        "Provide isolated DATABASE_* variables for bookmark_test",
+        "Confirm PostgreSQL is unavailable and leave integration unproven"
+      ]
     }
   ],
   "artifacts": [
@@ -29,14 +34,14 @@
       "command": "npm test",
       "exitCode": 0,
       "logPath": ".zerovity/out/test.log",
-      "note": "9 Node tests and 4 Vitest tests pass, including importer failure behavior."
+      "note": "10 runnable tests passed; live PostgreSQL/API integration skipped."
     },
     {
       "type": "test_run",
       "command": "npx playwright test",
       "exitCode": 0,
       "logPath": ".zerovity/out/test.log",
-      "note": "4 projects passed: 320x740, 390x844, 768x1024, and 1440x900. Create/edit API payloads asserted; viewport screenshots saved."
+      "note": "4 viewport projects passed."
     },
     {
       "type": "lint",
@@ -69,26 +74,22 @@
       "changed": true,
       "validation": "pass",
       "logPath": ".zerovity/out/validation.log",
-      "note": "Unit/component/E2E tests, lint, and builds pass. Live PostgreSQL integration is pending approval of an isolated test database."
+      "note": "Runnable tests/lints/builds pass. Live PostgreSQL integration is unproven until a bookmark_test connection is supplied."
     }
   ],
   "testCoverage": {
     "run": [
-      "npm test: schema validation/default, repository persistence parameters, migration operations, badge mapping",
-      "Vitest: form create/edit priority state, badge accessibility, importer failure message and no successful count",
-      "Playwright: create and edit request payloads and saved badge",
-      "Playwright: form and card visibility/no overflow at 320x740, 390x844, 768x1024, and 1440x900",
-      "Frontend and backend lint",
-      "Frontend and backend builds"
+      "Priority schema and invalid-value tests",
+      "Database failure create/update rejection tests",
+      "Repository create/update/bulk priority tests",
+      "Migration operation/rollback tests",
+      "Vitest form/badge/import failure tests",
+      "Playwright create/edit and 320/390/768/1440 viewports"
     ],
     "skipped": [
       {
-        "test": "Live PostgreSQL API/migration/backfill/error/rollback integration",
-        "reason": "Waiting for confirmation of an approved disposable database; no database operation was run."
-      },
-      {
-        "test": "pnpm test",
-        "reason": "pnpm is unavailable; configured npm test suite passed."
+        "test": "Live PostgreSQL/API integration",
+        "reason": "No approved bookmark_test connection was available."
       }
     ]
   },
@@ -96,12 +97,11 @@
   "findings": [
     {
       "severity": "medium",
-      "file": "backend/tests/bookmark-priority-behavior.test.mjs",
-      "text": "API handler behavior and actual PostgreSQL migration/backfill/database failure/rollback remain unverified until an approved disposable PostgreSQL test database is available."
+      "text": "Live PostgreSQL migration/backfill/API/persistence integration remains unproven because no bookmark_test database connection was supplied."
     },
     {
       "severity": "medium",
-      "text": "Dependency restore reported 19 npm vulnerabilities (12 moderate, 5 high, 2 critical); no automatic breaking upgrades were applied."
+      "text": "npm dependency installation reported 19 vulnerabilities (12 moderate, 5 high, 2 critical); no automatic breaking upgrades were applied."
     }
   ],
   "triage": {
@@ -110,8 +110,10 @@
     "skipSpec": false
   },
   "pathsTouched": [
-    "frontend/e2e/bookmark-priority.spec.ts",
-    "frontend/tests/BulkBookmarkImportController.test.tsx",
-    "playwright.config.ts"
+    "backend/src/server.ts",
+    "backend/tests/bookmark-priority-behavior.test.mjs",
+    "backend/tests/bookmark-priority-integration.test.mjs",
+    "package.json",
+    "package-lock.json"
   ]
 }
