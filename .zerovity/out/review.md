@@ -1,25 +1,25 @@
 # ZF-7 independent review
 
-**Recommendation: revise.** The feature is broadly implemented, but the MUI priority dropdown is not bound to React Hook Form state, so the create default and edit selection are not reliably shown. The added tests inspect source text instead of exercising behavior, leaving the database/API and responsive acceptance criteria unproven.
+**Recommendation: revise.** The previously reported uncontrolled Priority Select is fixed with React Hook Form `Controller`; current component tests confirm the create default and edit value. The implementation covers the requested priority flow, but the added tests still do not prove the API/database acceptance criteria or create/edit submission behavior, and the responsive acceptance criterion at 320 px remains unchecked.
 
 ## Findings
 
 | Severity | Location | Finding and fix |
 |---|---|---|
-| high | `frontend/src/pages/Dashboard/BookmarkDrawerForm.tsx:82` | `register("priority")` is spread onto an uncontrolled MUI `Select`; React Hook Form `reset()` does not set the Select's displayed value, so Medium/current priority is not reliably selected. Bind it with `Controller` (value/onChange) so create defaults and edit resets render correctly. |
-| medium | `backend/tests/bookmark-priority.integration.test.mjs:7` | These “integration” tests only read source and match regexes; they do not prove API responses, validation, migration behavior, persistence, rollback, or import failures. Replace them with tests invoking the schema/routes/repository against a test database and assert the AC1–AC12 outcomes. |
-| medium | `frontend/tests/bookmark-priority.test.mjs:7` | These tests only match source text and cannot catch broken form state or badge rendering; no responsive check was run. Add component/e2e assertions for create/edit selection, requests, accessible badge text/colors, plus checks at 320 px and 1440 px. |
+| medium | `backend/tests/bookmark-priority-behavior.test.mjs:62` | The tests validate the schema and mock repository calls, but do not invoke API handlers, run the migration against PostgreSQL, or exercise database failure/rollback and importer failure cases required by AC1–AC12. Add route and migration integration tests against an approved disposable database plus importer behavior tests; do not use an existing database. |
+| medium | `frontend/e2e/bookmark-priority.spec.ts:89` | The browser test checks initial labels/options, selects High, then cancels; it never asserts create/update request payloads or edits a bookmark, and its configured mobile viewport is 390 px rather than the spec's 320 px, without checking badge clipping. Submit create and edit flows and assert request bodies/state, then add 320 px form and card visibility/clipping assertions. |
 
 ## Criteria status
 
 | Criteria | Status |
 |---|---|
-| AC1–AC4 | Code paths are present, but allowed/invalid values and database failure behavior are not exercised by tests. |
-| AC5–AC6 | Migration defines a non-null `medium` default and allowed-value constraint; no migration execution/schema inspection test. |
-| AC7–AC9 | Create/update code carries priority, but default/read round-trip and failed-update rollback are not exercised. |
-| AC10–AC12 | Import and backend bulk paths force `medium`; spreadsheet behavior, endpoint failure handling, and actual persistence are not exercised. |
-| AC13–AC16 | Options and controller defaults/edit values exist; no rendered form or request-level test, and the Select is not controlled by form state. |
-| AC17–AC18 | Card code has visible labels, semantic colors, and an aria label; no rendered accessibility/component assertion. |
-| AC19–AC20 | Responsive behavior at 320 px and 1440 px was not checked. |
+| AC1–AC4 | Schema accepts the three lowercase values and rejects invalid values; repository tests check parameter values. API response, HTTP 400/no-write, and database-unavailable outcomes were not tested. |
+| AC5–AC6 | Migration helper tests assert non-null/default/check and rollback operations, but migration execution, backfill, and database constraint inspection were not tested. |
+| AC7–AC9 | Create default and update repository parameters are covered at unit level; API read round-trip and database rejection/rollback are untested. |
+| AC10–AC12 | Import code and bulk repository force Medium, but spreadsheet import persistence and import-endpoint failure handling are untested. |
+| AC13 | Component test confirms Medium default and all three options. |
+| AC14–AC16 | Component test confirms the edit value; browser test does not submit create/update requests or exercise the edit flow. |
+| AC17–AC18 | Rendered component tests confirm visible priority text and accessible labels; semantic MUI colors are checked in the badge mapper. |
+| AC19–AC20 | Playwright passed at 1440×900, 768×1024, and 390×844 and checks form page overflow; the required 320 px checks and explicit card badge clipping checks are absent. |
 
-`npm test` passed (8 tests), but the ZF-7 tests are source-text assertions. `pnpm test` could not run because `pnpm` is unavailable. Frontend/backend lint and builds could not be completed because dependencies/type definitions are missing in the environment.
+The prior high finding on the uncontrolled Select is closed. `npm test`, `npm run test:e2e`, both application lint commands, and both application builds passed. The required `pnpm test` could not run because `pnpm` is unavailable. No approved PostgreSQL test database was available, so no database operations were attempted.

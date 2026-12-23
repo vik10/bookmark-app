@@ -1,101 +1,90 @@
 {
   "status": "done",
-  "summary": "Implemented and verified ZF-7 priority behavior. The form now uses React Hook Form Controller, executable backend/schema/migration/repository behavior tests pass, component tests pass, and Playwright passes at desktop, tablet, and mobile viewports.",
+  "summary": "Independent review recommends revise. The prior uncontrolled Priority Select finding is fixed; API/database integration and create/edit plus 320 px responsive coverage remain incomplete.",
   "artifacts": [
-    {
-      "path": ".zerovity/out/evidence.md",
-      "type": "evidence"
-    },
-    {
-      "path": ".zerovity/out/validation.log",
-      "type": "validation log"
-    },
-    {
-      "path": ".zerovity/out/test.log",
-      "type": "test log"
-    }
+    { "path": ".zerovity/out/review.md", "type": "review" },
+    { "path": ".zerovity/out/security.md", "type": "security scan" },
+    { "path": ".zerovity/out/test-gaps.md", "type": "test-gap analysis" },
+    { "path": ".zerovity/out/result.json", "type": "phase result" }
   ],
   "evidence": [
     {
       "type": "test_run",
-      "command": "npm ci --ignore-scripts",
-      "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "435 packages restored; npm reported 19 vulnerabilities."
-    },
-    {
-      "type": "test_run",
       "command": "npm test",
       "exitCode": 0,
-      "logPath": ".zerovity/out/test.log"
+      "note": "9 Node tests and 3 Vitest component tests passed."
     },
     {
       "type": "test_run",
-      "command": "npx playwright test",
+      "command": "npm run test:e2e",
       "exitCode": 0,
-      "logPath": ".zerovity/out/test.log",
       "note": "3 Playwright projects passed at 1440x900, 768x1024, and 390x844."
+    },
+    {
+      "type": "test_run",
+      "command": "pnpm test",
+      "exitCode": 127,
+      "note": "pnpm is unavailable."
     },
     {
       "type": "lint",
       "command": "npm --prefix frontend run lint",
-      "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log"
+      "exitCode": 0
     },
     {
       "type": "lint",
       "command": "npm --prefix backend run lint",
-      "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log"
+      "exitCode": 0
     },
     {
       "type": "build",
       "command": "npm --prefix frontend run build",
       "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log"
+      "note": "Build passed; Vite emitted its existing large-chunk warning."
     },
     {
       "type": "build",
       "command": "npm --prefix backend run build",
-      "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log"
-    }
-  ],
-  "repos": [
-    {
-      "repo": "vik10/bookmark-app",
-      "changed": true,
-      "validation": "pass",
-      "logPath": ".zerovity/out/validation.log",
-      "note": "Unit/component/responsive/build/lint checks pass. Live PostgreSQL integration remains pending confirmation."
+      "exitCode": 0
     }
   ],
   "testCoverage": {
     "run": [
-      "Priority Zod/default/invalid-value behavioral tests",
-      "Single and bulk repository priority parameter tests",
-      "Update repository priority parameter test",
-      "Migration add/default/constraint and rollback operation tests",
-      "Vitest create/edit form and bookmark badge component tests",
-      "Playwright desktop/tablet/mobile priority form and badge tests",
-      "Existing login behavior test"
+      "npm test",
+      "npm run test:e2e",
+      "npm --prefix frontend run lint",
+      "npm --prefix backend run lint",
+      "npm --prefix frontend run build",
+      "npm --prefix backend run build"
     ],
     "skipped": [
       {
-        "test": "Live PostgreSQL migration, API, and persistence integration",
-        "reason": "PostgreSQL test database availability is pending confirmation; no destructive database operation was run."
+        "test": "pnpm test",
+        "reason": "pnpm is not installed; npm test ran the repository's configured test script."
+      },
+      {
+        "test": "PostgreSQL API/migration integration, rollback, and importer failure cases",
+        "reason": "An approved disposable PostgreSQL test database was unavailable; no database operations were attempted."
+      },
+      {
+        "test": "320 px form and card responsive checks",
+        "reason": "The Playwright configuration covers 1440x900, 768x1024, and 390x844 only."
       }
     ]
   },
-  "recommendation": "accept",
+  "recommendation": "revise",
   "findings": [
     {
       "severity": "medium",
-      "text": "npm ci reported 19 vulnerabilities: 12 moderate, 5 high, and 2 critical. No automatic breaking dependency upgrades were applied."
+      "file": "backend/tests/bookmark-priority-behavior.test.mjs",
+      "line": 62,
+      "text": "The tests validate schema behavior and mock repository calls but do not exercise API handlers, PostgreSQL migration/backfill, database failures/rollback, or importer failure cases required by AC1–AC12; add integration coverage against an approved disposable database and test import failure behavior."
     },
     {
       "severity": "medium",
-      "text": "Live PostgreSQL migration/API/persistence integration remains unproven because no approved test database was provided."
+      "file": "frontend/e2e/bookmark-priority.spec.ts",
+      "line": 89,
+      "text": "The E2E test selects High then cancels without asserting create/update requests or editing a bookmark, and it omits the spec's 320 px form/card clipping checks; submit create/edit flows and assert payloads, plus add 320 px form and badge visibility checks."
     }
   ],
   "triage": {
@@ -104,29 +93,17 @@
     "skipSpec": false
   },
   "pathsTouched": [
-    "shared/types/boomark.type.ts",
-    "backend/migrations/1795000000000_add-bookmark-priority.ts",
-    "backend/migrations/bookmark-priority-operations.mjs",
-    "backend/migrations/bookmark-priority-operations.d.mts",
-    "backend/tests/bookmark-priority-migration.test.mjs",
-    "backend/tests/bookmark-priority-behavior.test.mjs",
-    "backend/src/controllers/bookmark.controller.ts",
-    "backend/src/services/bookmark.service.ts",
-    "backend/src/repositories/bookmark.repository.ts",
-    "frontend/src/api/bookmark-api.ts",
-    "frontend/src/pages/Dashboard/BookmarkDrawerForm.tsx",
-    "frontend/src/pages/Dashboard/BookmarkListItem.tsx",
-    "frontend/src/pages/Dashboard/Dashboard.tsx",
-    "frontend/src/pages/Dashboard/use-dashboard-controller.ts",
-    "frontend/src/pages/Dashboard/use-bulk-bookmark-import-controller.ts",
-    "frontend/src/pages/Dashboard/bookmark-priority.mjs",
-    "frontend/src/pages/Dashboard/bookmark-priority.d.mts",
-    "frontend/tests/BookmarkDrawerForm.test.tsx",
-    "frontend/tests/BookmarkListItem.test.tsx",
-    "frontend/e2e/bookmark-priority.spec.ts",
-    "frontend/vitest.config.ts",
-    "playwright.config.ts",
-    "package.json",
-    "frontend/package.json"
+    ".zerovity/out/review.md",
+    ".zerovity/out/security.md",
+    ".zerovity/out/test-gaps.md",
+    ".zerovity/out/result.json"
+  ],
+  "repos": [
+    {
+      "repo": "vik10/bookmark-app",
+      "changed": true,
+      "validation": "fail",
+      "note": "Unit/component/E2E tests, lint, and builds pass. Review recommends revise for API/database integration and remaining UI/responsive test gaps; pnpm test could not run."
+    }
   ]
 }
