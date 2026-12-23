@@ -37,16 +37,22 @@ export const insertBulkBookmarks = async (
   const queryValues: string[] = [];
   const queryParams: unknown[] = [];
   bookmarks.forEach((b, index) => {
-    const offSet = index * 4;
+    const offSet = index * 5;
     queryValues.push(
-      `($${offSet + 1}, $${offSet + 2}, $${offSet + 3}, $${offSet + 4})`,
+      `($${offSet + 1}, $${offSet + 2}, $${offSet + 3}, $${offSet + 4}, $${offSet + 5})`,
     );
-    queryParams.push(b.title, b.url, b.description ?? null, userId);
+    queryParams.push(
+      b.title,
+      b.url,
+      b.description ?? null,
+      "medium",
+      userId,
+    );
   });
   const query = `INSERT
      INTO
      bookmarks
-     (title, url, description, user_id)
+     (title, url, description, priority, user_id)
      VALUES
      ${queryValues.join(", ")}
      RETURNING

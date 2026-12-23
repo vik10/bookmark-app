@@ -32,3 +32,22 @@ test("AC5 and AC6: priority migration backfills and constrains existing rows", a
   assert.match(migration, /high.*medium.*low|high', 'medium', 'low|CHECK/s);
   assert.match(migration, /dropColumn/);
 });
+
+test("AC11: bulk bookmark creation and import force medium", async () => {
+  const service = await readFile(
+    new URL("backend/src/services/bookmark.service.ts", root),
+    "utf8",
+  );
+  const repository = await readFile(
+    new URL("backend/src/repositories/bookmark.repository.ts", root),
+    "utf8",
+  );
+  const importer = await readFile(
+    new URL("frontend/src/pages/Dashboard/use-bulk-bookmark-import-controller.ts", root),
+    "utf8",
+  );
+
+  assert.match(service, /priority:\s*"medium"|priority\s*=\s*"medium"/);
+  assert.match(repository, /priority/);
+  assert.match(importer, /priority:\s*"medium"/);
+});

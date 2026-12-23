@@ -115,6 +115,31 @@ const BookmarkListItem = ({
     />
     <CardContent>
       <Stack spacing={1}>
+        <Chip
+          label={
+            bookmark.priority === "high"
+              ? "High"
+              : bookmark.priority === "low"
+                ? "Low"
+                : "Medium"
+          }
+          size="small"
+          color={
+            bookmark.priority === "high"
+              ? "error"
+              : bookmark.priority === "low"
+                ? "success"
+                : "warning"
+          }
+          aria-label={`Priority: ${
+            bookmark.priority === "high"
+              ? "High"
+              : bookmark.priority === "low"
+                ? "Low"
+                : "Medium"
+          }`}
+          sx={{ alignSelf: "flex-start", maxWidth: "100%" }}
+        />
         <Link
           href={bookmark.url}
           underline="hover"

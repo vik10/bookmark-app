@@ -40,7 +40,13 @@ export const useDashboardController = () => {
 
   const form = useForm<CreateBookmarkType>({
     resolver: zodResolver(createBookmarkSchema),
-    defaultValues: { title: "", url: "", description: "", tagIds: [] },
+    defaultValues: {
+      title: "",
+      url: "",
+      description: "",
+      tagIds: [],
+      priority: "medium",
+    },
   });
   const selectedTagIds =
     useWatch({
@@ -73,7 +79,13 @@ export const useDashboardController = () => {
   const tags = tagData?.data ?? [];
 
   const handleCreate = () => {
-    form.reset({ title: "", url: "", description: "", tagIds: [] });
+    form.reset({
+      title: "",
+      url: "",
+      description: "",
+      tagIds: [],
+      priority: "medium",
+    });
     setEditingBookmarkId(null);
     setIsDrawerOpen(true);
   };
@@ -84,6 +96,7 @@ export const useDashboardController = () => {
       url: bookmark.url,
       description: bookmark.description || "",
       tagIds: bookmark.tags?.map((tag) => tag.id) ?? [],
+      priority: bookmark.priority ?? "medium",
     });
     setEditingBookmarkId(bookmark.id);
     setIsDrawerOpen(true);

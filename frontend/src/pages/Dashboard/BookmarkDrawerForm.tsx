@@ -77,6 +77,19 @@ const BookmarkDrawerForm = ({
           helperText={errors.description?.message}
         />
 
+        <FormControl fullWidth error={!!errors.priority}>
+          <InputLabel id="bookmark-priority-label">Priority</InputLabel>
+          <Select
+            labelId="bookmark-priority-label"
+            label="Priority"
+            {...register("priority")}
+          >
+            <MenuItem value="high">🔴 High</MenuItem>
+            <MenuItem value="medium">🟡 Medium</MenuItem>
+            <MenuItem value="low">🟢 Low</MenuItem>
+          </Select>
+        </FormControl>
+
         <FormControl fullWidth>
           <InputLabel id="bookmark-tags-label">Tags</InputLabel>
           <Select<number[]>

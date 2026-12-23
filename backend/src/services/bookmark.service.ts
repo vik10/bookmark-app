@@ -32,8 +32,12 @@ export const createBulkBookmarks = async (
   if (bookmarks.length === 0) {
     throw createAppError("invalid bookmark data", 400);
   }
+  const mediumPriorityBookmarks = bookmarks.map((bookmark) => ({
+    ...bookmark,
+    priority: "medium" as const,
+  }));
   const result = await bookmarkRepository.insertBulkBookmarks(
-    bookmarks,
+    mediumPriorityBookmarks,
     userId,
   );
   return {

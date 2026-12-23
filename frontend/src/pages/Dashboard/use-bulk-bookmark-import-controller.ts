@@ -110,6 +110,7 @@ export const useBulkBookmarkImportController = () => {
           const candidate = {
             title: toCellText(cells[titleIndex]),
             url: toCellText(cells[urlIndex]),
+            priority: "medium" as const,
             ...(description === "" || description == null
               ? {}
               : { description: toCellText(description) }),
