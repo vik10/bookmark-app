@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test("priority form and badges remain visible across viewports", async ({
+test("priority create and edit requests persist selected levels, and layout fits", async ({
   page,
 }, testInfo) => {
+  const createBodies: Array<Record<string, unknown>> = [];
+  const updateBodies: Array<Record<string, unknown>> = [];
   let bookmarks = [
     {
       id: 1,
@@ -57,6 +59,7 @@ test("priority form and badges remain visible across viewports", async ({
     }
     if (request.method() === "POST") {
       const body = request.postDataJSON();
+      createBodies.push(body);
       bookmarks = [
         ...bookmarks,
         {
@@ -75,6 +78,7 @@ test("priority form and badges remain visible across viewports", async ({
     }
     if (request.method() === "PUT") {
       const body = request.postDataJSON();
+      updateBodies.push(body);
       bookmarks = bookmarks.map((bookmark) =>
         request.url().endsWith("/3")
           ? { ...bookmark, priority: body.priority }
@@ -90,6 +94,26 @@ test("priority form and badges remain visible across viewports", async ({
   await expect(page.getByText("High", { exact: true })).toBeVisible();
   await expect(page.getByText("Medium", { exact: true })).toBeVisible();
   await expect(page.getByText("Low", { exact: true })).toBeVisible();
+  const lowCard = page
+    .locator(".MuiCard-root")
+    .filter({ has: page.getByRole("heading", { name: "Low bookmark" }) });
+  const lowBadge = lowCard.getByLabel("Priority: Low");
+  await expect(lowBadge).toBeVisible();
+  const lowBadgeBox = await lowBadge.boundingBox();
+  expect(lowBadgeBox).not.toBeNull();
+  expect(lowBadgeBox!.x).toBeGreaterThanOrEqual(0);
+  expect(lowBadgeBox!.x + lowBadgeBox!.width).toBeLessThanOrEqual(
+    testInfo.project.use.viewport!.width,
+  );
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    ),
+  ).toBe(false);
+  await page.screenshot({
+    path: `.zerovity/out/evidence/${testInfo.project.name}-priority-badges.png`,
+    fullPage: true,
+  });
 
   await page.getByRole("button", { name: "Create New Bookmark" }).click();
   const priority = page.getByRole("combobox", { name: "Priority" });
@@ -99,20 +123,39 @@ test("priority form and badges remain visible across viewports", async ({
   await expect(page.getByRole("option", { name: "🟡 Medium" })).toBeVisible();
   await expect(page.getByRole("option", { name: "🟢 Low" })).toBeVisible();
   await page.getByRole("option", { name: "🔴 High" }).click();
-
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-  );
-  expect(overflow).toBe(false);
-
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    ),
+  ).toBe(false);
   await page.screenshot({
     path: `.zerovity/out/evidence/${testInfo.project.name}-priority-form.png`,
     fullPage: true,
   });
 
-  await page.getByRole("button", { name: "Cancel" }).click();
-  await page.screenshot({
-    path: `.zerovity/out/evidence/${testInfo.project.name}-priority-badges.png`,
-    fullPage: true,
+  await page.getByRole("textbox", { name: "Title" }).fill("Created high");
+  await page
+    .getByRole("textbox", { name: "URL" })
+    .fill("https://example.com/created");
+  await page.getByRole("button", { name: "Save Bookmark" }).click();
+  await expect.poll(() => createBodies.length).toBe(1);
+  expect(createBodies[0]).toMatchObject({
+    title: "Created high",
+    url: "https://example.com/created",
+    priority: "high",
   });
+  await expect(page.getByLabel("Priority: High").first()).toBeVisible();
+
+  await lowCard.getByRole("button", { name: "Edit" }).click();
+  await expect(page.getByRole("combobox", { name: "Priority" })).toContainText(
+    "Low",
+  );
+  const editPriority = page.getByRole("combobox", { name: "Priority" });
+  await editPriority.click();
+  await page.getByRole("option", { name: "🔴 High" }).click();
+  await page.getByRole("button", { name: "Save Bookmark" }).click();
+  await expect.poll(() => updateBodies.length).toBe(1);
+  expect(updateBodies[0]).toMatchObject({ priority: "high" });
+  await expect(lowCard.getByLabel("Priority: High")).toBeVisible();
+
 });
