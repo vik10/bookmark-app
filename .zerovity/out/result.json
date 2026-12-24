@@ -1,45 +1,39 @@
 {
   "status": "done",
-  "summary": "Migrated the existing login source test to Vitest and added a real Chromium viewport test for the Tutorials route. The browser check caught and verified a horizontal overflow fix.",
+  "summary": "Verified ZF-10. The implementation meets all acceptance criteria, prior findings are closed, and lint, build, Vitest, and Playwright pass.",
   "questions": [],
   "artifacts": [
     {
-      "path": ".zerovity/out/evidence.md",
-      "type": "evidence"
+      "path": ".zerovity/out/review.md",
+      "type": "review"
     },
     {
-      "path": ".zerovity/out/validation.log",
-      "type": "validation_log"
+      "path": ".zerovity/out/test-gaps.md",
+      "type": "test-gaps"
+    },
+    {
+      "path": ".zerovity/out/security.md",
+      "type": "security"
     }
   ],
   "evidence": [
     {
-      "type": "dependency_install",
-      "command": "npm --prefix frontend install --save-dev @playwright/test",
-      "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "Added Playwright and updated the frontend lockfile."
-    },
-    {
-      "type": "test_run",
-      "command": "npm --prefix frontend test",
-      "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "All Vitest tests and the Chromium browser geometry test passed."
-    },
-    {
-      "type": "lint",
+      "type": "command",
       "command": "npm --prefix frontend run lint",
       "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "Frontend lint passed."
+      "note": "Frontend ESLint passed."
     },
     {
-      "type": "build",
+      "type": "command",
       "command": "npm --prefix frontend run build",
       "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "TypeScript compilation and Vite production build passed."
+      "note": "TypeScript and Vite production build passed."
+    },
+    {
+      "type": "command",
+      "command": "npm --prefix frontend test",
+      "exitCode": 0,
+      "note": "Vitest passed 2 tests and Playwright passed the tutorial viewport test."
     }
   ],
   "repos": [
@@ -47,15 +41,18 @@
       "repo": "vik10/bookmark-app",
       "changed": true,
       "validation": "pass",
-      "logPath": ".zerovity/out/validation.log",
-      "note": "Complete frontend test command, lint, and build passed."
+      "logPath": ".zerovity/out/review.md",
+      "note": "Review artifacts added; implementation code was not edited."
     }
   ],
+  "proposedRepos": [],
   "testCoverage": {
     "run": [
-      "login welcome message: exposes the exact welcome message outside the form",
-      "Tutorials route: renders exactly one welcome message below the shared header",
-      "Playwright: tutorials welcome remains fully visible without viewport overflow at 1440 x 900 and 390 x 844"
+      "npm --prefix frontend run lint",
+      "npm --prefix frontend run build",
+      "npm --prefix frontend test",
+      "frontend/src/pages/Tutorials/Tutorials.test.tsx",
+      "frontend/tests/browser/tutorials.spec.ts"
     ],
     "skipped": []
   },
@@ -67,31 +64,22 @@
     "skipSpec": false
   },
   "pathsTouched": [
-    "frontend/package.json",
-    "frontend/package-lock.json",
-    "frontend/vite.config.ts",
-    "frontend/playwright.config.ts",
-    "frontend/src/pages/Tutorials/Tutorials.tsx",
-    "frontend/src/pages/Tutorials/Tutorials.test.tsx",
-    "frontend/tests/login-welcome.test.mjs",
-    "frontend/tests/browser/tutorials.html",
-    "frontend/tests/browser/tutorials.tsx",
-    "frontend/tests/browser/tutorials.spec.ts",
-    ".zerovity/out/evidence.md",
-    ".zerovity/out/validation.log",
+    ".zerovity/out/review.md",
+    ".zerovity/out/test-gaps.md",
+    ".zerovity/out/security.md",
     ".zerovity/out/result.json"
   ],
-  "tasks": [
+  "tasks": [],
+  "candidateScore": [],
+  "knowledgeRefs": [
     {
-      "id": "ZF-10-T1",
-      "title": "Fix full-suite discovery and verify browser layout",
-      "paths": [
-        "frontend/tests/login-welcome.test.mjs",
-        "frontend/tests/browser",
-        "frontend/src/pages/Tutorials/Tutorials.tsx"
-      ],
-      "repo": "vik10/bookmark-app",
-      "details": "Moved the node:test suite to Vitest, added a real-browser viewport test, and fixed the horizontal overflow it detected."
+      "id": "ZF-10",
+      "usedFor": "Approved acceptance criteria and technical design"
     }
-  ]
+  ],
+  "guardrails": {
+    "ran": true,
+    "findings": [],
+    "unavailable": ""
+  }
 }

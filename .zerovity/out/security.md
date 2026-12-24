@@ -4,11 +4,12 @@
 
 | File | Tags | Result |
 |---|---|---|
-| `frontend/src/core/router/Router.tsx` | route, auth layout caller | No security finding; route reuses existing `ProtectedLayout` authentication behavior. |
-| `frontend/src/core/router/ProtectedLayout.tsx` | authentication layout, output rendering | Removed a stray semicolon; no secret, input, network, or authorization change. |
-| `frontend/src/pages/Tutorials/Tutorials.tsx` | static output rendering | Exact static text only; no external input or sensitive data. |
+| `frontend/src/core/router/Router.tsx` | route, auth layout caller | Reuses existing `ProtectedLayout`; no authorization implementation or change. |
+| `frontend/src/core/router/ProtectedLayout.tsx` | authentication layout | Stray-semicolon fix only; no auth logic change. |
+| `frontend/src/pages/Tutorials/Tutorials.tsx` | static output | Exact static text; no external input, secrets, or sensitive data. |
 | `frontend/src/pages/Tutorials/Tutorials.test.tsx` | test only | No security surface. |
-| `frontend/vite.config.ts` | test configuration | No secret, dependency, or runtime security change. |
+| `frontend/tests/browser/tutorials.spec.ts` | test only | Mocked auth response in test data only. |
+| `frontend/package.json` | test dependencies | Test tooling additions only; no runtime dependencies or secret-bearing configuration. |
 
 ## Findings
 
