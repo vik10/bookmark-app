@@ -2,8 +2,9 @@
 
 | Behavior | Existing test | Gap | Test to add |
 |---|---|---|---|
-| `/tutorials` route renders | None; no test runner configured | Removing or misrouting the route would not fail a test | Assert navigation to `/tutorials` renders `Tutorials` under `ProtectedLayout` |
-| Exact welcome text appears once | Source assertion only | Text can be changed or duplicated while normal tests remain absent | Assert exactly one heading with `Welcome to Zerovity Factory vikasssss` |
-| Message appears below shared header | Source inspection only | Swapping header/outlet order or moving the message outside the layout would pass no test | Render the protected layout and assert Header appears before the welcome heading in DOM order |
-| Desktop/mobile visibility | Source assertion only | CSS regression could clip or overflow at both viewports | Add responsive rendering assertions or browser tests at 1440 x 900 and 390 x 844 |
-| Login success/failure unchanged | No test touched | No executable regression guard exists for existing login behavior | Run existing login success/failure tests if a runner is added, or add a focused smoke test |
+| Normal test suite runs | `npm test` | Vitest collects `frontend/tests/login-welcome.test.mjs`, causing suite collection to fail on `node:test` | Migrate the existing Node test to Vitest or configure Vitest to exclude it, then run both existing and Tutorials tests under one runner. |
+| `/tutorials` route renders | Tutorials route test | Route and authentication wiring are exercised in jsdom | Keep the route test; add a real navigation check through the app router if Router configuration is not directly exercised. |
+| Exact welcome text appears once | `Tutorials.test.tsx` exact text assertions | A mutation changing or duplicating text would fail | Current test is sufficient for this behavior. |
+| Message appears below shared header | DOM-order test in `Tutorials.test.tsx` | A header/outlet reorder would fail | Current test is sufficient for DOM order. |
+| Desktop/mobile visibility | `window.innerWidth` loop in `Tutorials.test.tsx` | The test does not measure layout, wrapping, clipping, or horizontal overflow at real viewport sizes | Add browser tests at 1440 x 900 and 390 x 844 that check heading bounding boxes, viewport overflow, and full text visibility. |
+| Login success/failure unchanged | Direct Node login smoke test plus source review | The Node test checks text/form structure but not request success or failure navigation | Keep or add focused login tests for success navigation and failure error behavior. |

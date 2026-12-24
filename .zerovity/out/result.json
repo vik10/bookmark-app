@@ -1,85 +1,119 @@
 {
   "status": "done",
-  "summary": "Fixed the protected layout semicolon and added runnable Vitest coverage for the /tutorials welcome route, exact text, header placement, and desktop/mobile visibility.",
+  "summary": "Verified the ZF-10 revision. The prior semicolon defect is closed and Tutorials coverage was added, but the normal test command fails because Vitest collects a Node test file, and the viewport test does not prove real desktop/mobile layout visibility.",
   "questions": [],
   "artifacts": [
     {
-      "path": ".zerovity/out/evidence.md",
-      "type": "evidence"
+      "path": ".zerovity/out/review.md",
+      "type": "markdown"
     },
     {
-      "path": ".zerovity/out/validation.log",
-      "type": "validation_log"
+      "path": ".zerovity/out/test-gaps.md",
+      "type": "markdown"
+    },
+    {
+      "path": ".zerovity/out/security.md",
+      "type": "markdown"
     }
   ],
   "evidence": [
     {
-      "type": "test_run",
-      "command": "npm --prefix frontend test -- src/pages/Tutorials/Tutorials.test.tsx",
-      "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "2 focused Tutorials tests passed."
-    },
-    {
-      "type": "lint",
-      "command": "npm --prefix frontend run lint",
-      "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "Frontend ESLint passed."
-    },
-    {
-      "type": "build",
+      "type": "command",
       "command": "npm --prefix frontend run build",
       "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "TypeScript and Vite production build passed."
+      "note": "TypeScript and Vite production build passed.",
+      "repo": "vik10/bookmark-app"
+    },
+    {
+      "type": "command",
+      "command": "npm --prefix frontend run lint",
+      "exitCode": 0,
+      "note": "Frontend ESLint passed.",
+      "repo": "vik10/bookmark-app"
+    },
+    {
+      "type": "command",
+      "command": "npm --prefix frontend test",
+      "exitCode": 1,
+      "note": "Vitest passed the 2 Tutorials tests but failed suite collection for the incompatible node:test file.",
+      "repo": "vik10/bookmark-app"
+    },
+    {
+      "type": "command",
+      "command": "npm --prefix frontend test -- --exclude tests/login-welcome.test.mjs",
+      "exitCode": 0,
+      "note": "The Tutorials Vitest suite passed with 2 tests.",
+      "repo": "vik10/bookmark-app"
+    },
+    {
+      "type": "command",
+      "command": "node --test frontend/tests/login-welcome.test.mjs",
+      "exitCode": 0,
+      "note": "The existing login welcome smoke test passed.",
+      "repo": "vik10/bookmark-app"
     }
   ],
   "repos": [
     {
       "repo": "vik10/bookmark-app",
-      "changed": true,
-      "validation": "pass",
-      "logPath": ".zerovity/out/validation.log",
-      "note": "Revision fixes and runnable focused tests pass."
+      "changed": false,
+      "validation": "fail",
+      "note": "The earlier semicolon defect is fixed and tests are added, but the normal test command fails and mobile layout proof is incomplete."
     }
   ],
+  "proposedRepos": [],
   "testCoverage": {
     "run": [
-      "renders exactly one welcome message below the shared header",
-      "uses a visible full-width responsive layout at desktop and mobile widths"
+      "npm --prefix frontend test",
+      "npm --prefix frontend test -- --exclude tests/login-welcome.test.mjs",
+      "node --test frontend/tests/login-welcome.test.mjs"
     ],
-    "skipped": []
+    "skipped": [
+      {
+        "test": "Desktop/mobile real-browser screenshots",
+        "reason": "No browser automation or screenshot tooling was run."
+      }
+    ]
   },
-  "recommendation": "accept",
-  "findings": [],
+  "recommendation": "revise",
+  "findings": [
+    {
+      "severity": "medium",
+      "file": "frontend/vite.config.ts",
+      "line": 7,
+      "text": "The normal test command fails suite collection because Vitest discovers frontend/tests/login-welcome.test.mjs, which uses node:test; exclude or migrate that file so one runner executes the full suite."
+    },
+    {
+      "severity": "medium",
+      "file": "frontend/src/pages/Tutorials/Tutorials.test.tsx",
+      "line": 43,
+      "text": "The desktop/mobile test changes innerWidth but does not measure real viewport overflow or clipping; add browser layout assertions at 1440 x 900 and 390 x 844."
+    }
+  ],
   "triage": {
     "complexity": "S",
-    "risk": "low",
+    "risk": "medium",
     "skipSpec": false
   },
   "pathsTouched": [
-    "frontend/package.json",
-    "frontend/package-lock.json",
-    "frontend/vite.config.ts",
-    "frontend/src/core/router/ProtectedLayout.tsx",
+    "frontend/src/pages/Tutorials/Tutorials.tsx",
     "frontend/src/pages/Tutorials/Tutorials.test.tsx",
-    "frontend/src/test/setup.ts",
-    ".zerovity/out/evidence.md",
-    ".zerovity/out/validation.log",
-    ".zerovity/out/result.json"
+    "frontend/src/core/router/Router.tsx",
+    "frontend/src/core/router/ProtectedLayout.tsx",
+    "frontend/vite.config.ts"
   ],
-  "tasks": [
+  "tasks": [],
+  "candidateScore": [],
+  "knowledgeRefs": [
     {
-      "id": "ZF-10-T1",
-      "title": "Fix protected layout and add tutorial test coverage",
-      "paths": [
-        "frontend/src/core/router/ProtectedLayout.tsx",
-        "frontend/src/pages/Tutorials/Tutorials.test.tsx",
-        "frontend/vite.config.ts"
-      ],
-      "repo": "vik10/bookmark-app",
-      "details": "Removed the literal semicolon and added executable Vitest coverage."
+      "id": "ZF-10",
+      "version": "1",
+      "usedFor": "Approved ZF-10 specification and acceptance criteria"
     }
-  ]
+  ],
+  "guardrails": {
+    "ran": true,
+    "findings": [],
+    "unavailable": "Real desktop/mobile browser automation and screenshots were not available."
+  }
 }
