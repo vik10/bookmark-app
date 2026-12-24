@@ -1,0 +1,4 @@
+# Discovered commands
+
+- Repository validation commands were not run because the approved spec is missing.
+- Spec lookup: `docs/specs/ZF-14.md` (missing)

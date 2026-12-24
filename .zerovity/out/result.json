@@ -1,92 +1,58 @@
 {
-  "status": "done",
-  "summary": "Triage confirmed that the welcome message is `.login-welcome` and currently uses a responsive clamp instead of an exact 14px size.",
-  "questions": [],
+  "status": "needs_input",
+  "summary": "I read CONTEXT.md and searched the repository for the approved ZF-14 specification, but docs/specs/ZF-14.md is absent. No implementation or tests were changed, because the source of truth could not be verified.",
+  "questions": [
+    {
+      "id": "zf-14-approved-spec",
+      "text": "Please provide the approved spec at docs/specs/ZF-14.md or its exact repository path.",
+      "kind": "context_request",
+      "why": "BUILD cannot determine the traceable acceptance criterion or technical-design files until the approved ZF-14 spec is available."
+    }
+  ],
   "artifacts": [
     {
-      "path": ".zerovity/out/triage.md",
-      "type": "triage"
+      "path": ".zerovity/out/evidence.md",
+      "type": "evidence"
     },
     {
-      "path": ".zerovity/out/repro.md",
-      "type": "repro"
+      "path": ".zerovity/out/validation.log",
+      "type": "validation_log"
     }
   ],
-  "evidence": [
-    {
-      "type": "reproduction",
-      "command": "node -e 'const fs=require(\"fs\"); const s=fs.readFileSync(\"frontend/src/pages/Login/Login.scss\",\"utf8\"); const m=s.match(/\\.login-welcome\\s*\\{([^}]*)\\}/); if(!m) throw new Error(\".login-welcome rule missing\"); if(!/font-size:\\s*14px\\s*;/.test(m[1])) throw new Error(`expected .login-welcome font-size: 14px; got:${m[1].trim()}`)'",
-      "exitCode": 1,
-      "logPath": ".zerovity/out/repro.md",
-      "note": "The focused check found `font-size: clamp(1.5rem, 5vw, 2rem)` instead of `14px`."
-    },
-    {
-      "type": "test",
-      "command": "node --test frontend/tests/login-welcome.test.mjs",
-      "exitCode": 0,
-      "note": "The existing welcome text and placement test passes but has no font-size assertion."
-    }
-  ],
+  "evidence": [],
   "repos": [
     {
       "repo": "vik10/bookmark-app",
       "changed": false,
       "validation": "skipped",
-      "note": "INTENT phase; no production or test code changed."
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Validation skipped because the approved spec is missing."
     }
   ],
-  "recommendation": "accept",
+  "testCoverage": {
+    "run": [],
+    "skipped": [
+      {
+        "test": "ZF-14 implementation tests",
+        "reason": "The approved spec and acceptance criteria are unavailable."
+      }
+    ]
+  },
+  "recommendation": "revise",
   "findings": [
     {
-      "severity": "low",
-      "file": "frontend/src/pages/Login/Login.scss",
-      "line": 18,
-      "text": "The `.login-welcome` rule is `font-size: clamp(1.5rem, 5vw, 2rem)`; the ticket requires an exact 14px font size."
-    },
-    {
-      "severity": "low",
-      "file": "frontend/tests/login-welcome.test.mjs",
-      "line": 7,
-      "text": "The existing test verifies welcome copy and placement but does not verify the font size."
+      "severity": "high",
+      "text": "Approved specification docs/specs/ZF-14.md is missing."
     }
   ],
   "triage": {
     "complexity": "S",
     "risk": "low",
-    "skipSpec": true
+    "skipSpec": false
   },
   "pathsTouched": [
-    "frontend/src/pages/Login/Login.scss",
-    "frontend/tests/login-welcome.test.mjs"
-  ],
-  "tasks": [
-    {
-      "id": "set-welcome-font-size",
-      "title": "Set the login welcome message font size to 14px",
-      "paths": [
-        "frontend/src/pages/Login/Login.scss",
-        "frontend/tests/login-welcome.test.mjs"
-      ],
-      "repo": "vik10/bookmark-app",
-      "details": "Replace the `.login-welcome` responsive clamp with `font-size: 14px` and add a font-size assertion to the existing welcome test."
-    }
-  ],
-  "testCoverage": {
-    "run": [
-      "node --test frontend/tests/login-welcome.test.mjs"
-    ],
-    "skipped": [
-      {
-        "test": "Browser font-size rendering",
-        "reason": "Production code is intentionally unchanged in INTENT; visual verification is for the implementation phase."
-      }
-    ]
-  },
-  "knowledgeRefs": [
-    {
-      "id": "01MAM14C6RGB1M29P92E3BS2AV",
-      "version": "v1",
-      "usedFor": "Jira AD-5 request and exact 14px requirement"
-    }
+    ".zerovity/out/evidence.md",
+    ".zerovity/out/validation.log",
+    ".zerovity/out/result.json"
   ]
 }
