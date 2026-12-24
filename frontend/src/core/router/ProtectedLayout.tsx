@@ -14,7 +14,7 @@ const ProtectedLayout = () => {
   }
   return (
     <>
-      <Header />;
+      <Header />
       <Outlet />
     </>
   );

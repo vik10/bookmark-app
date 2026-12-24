@@ -1,34 +1,38 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import test from "node:test";
+import { resolve } from "node:path";
+import { describe, it } from "vitest";
 
-const root = new URL("../../", import.meta.url);
+describe("login welcome message", () => {
+  it("exposes the exact welcome message outside the form", async () => {
+    const bookmark = JSON.parse(
+      await readFile(resolve(process.cwd(), "../bookmark.json"), "utf8"),
+    );
+    const login = await readFile(
+      resolve(process.cwd(), "src/pages/Login/Login.tsx"),
+      "utf8",
+    );
 
-test("login page exposes the exact welcome message outside the form", async () => {
-  const bookmark = JSON.parse(
-    await readFile(new URL("bookmark.json", root), "utf8"),
-  );
-  const login = await readFile(
-    new URL("frontend/src/pages/Login/Login.tsx", root),
-    "utf8",
-  );
+    assert.equal(
+      bookmark.login_welcome_message,
+      "Welcome to Zerovity Factory",
+    );
 
-  assert.equal(
-    bookmark.login_welcome_message,
-    "Welcome to Zerovity Factory",
-  );
+    const welcomeIndex = login.indexOf("{bookmarkJson.login_welcome_message}");
+    const formIndex = login.indexOf("<form");
 
-  const welcomeIndex = login.indexOf("{bookmarkJson.login_welcome_message}");
-  const formIndex = login.indexOf("<form");
+    assert.notEqual(welcomeIndex, -1, "welcome heading is rendered");
+    assert.notEqual(formIndex, -1, "login form is rendered");
+    assert.ok(
+      welcomeIndex < formIndex,
+      "welcome heading precedes the login form",
+    );
 
-  assert.notEqual(welcomeIndex, -1, "welcome heading is rendered");
-  assert.notEqual(formIndex, -1, "login form is rendered");
-  assert.ok(welcomeIndex < formIndex, "welcome heading precedes the login form");
-
-  const formStart = login.indexOf("<form");
-  const formEnd = login.indexOf("</form>", formStart);
-  assert.ok(
-    welcomeIndex < formStart && welcomeIndex < formEnd,
-    "welcome heading is outside the login form",
-  );
+    const formStart = login.indexOf("<form");
+    const formEnd = login.indexOf("</form>", formStart);
+    assert.ok(
+      welcomeIndex < formStart && welcomeIndex < formEnd,
+      "welcome heading is outside the login form",
+    );
+  });
 });

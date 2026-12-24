@@ -1,0 +1,39 @@
+# Repository commands discovered
+# .zerovity/context/CONTEXT.md: pnpm test
+# frontend/package.json: test, lint, build
+
+$ npm --prefix frontend install --save-dev @playwright/test
+exitCode: 0
+duration: 2 seconds
+Installed Playwright test runner and updated the frontend lockfile.
+
+$ cd frontend && npx playwright install chromium
+exitCode: 0
+duration: under 1 second
+
+$ npm --prefix frontend test
+exitCode: 0
+duration: approximately 3 seconds
+Vitest:
+  Test Files  2 passed (2)
+  Tests  2 passed (2)
+Playwright:
+  1 browser test passed (1.6 seconds)
+  tutorials welcome remains fully visible without viewport overflow
+
+$ npm --prefix frontend run lint
+exitCode: 0
+duration: less than 1 second
+ESLint passed.
+
+$ npm --prefix frontend run build
+exitCode: 0
+duration: less than 1 second (Vite build: 0.329 seconds)
+TypeScript compilation passed.
+Vite completed the production build successfully.
+
+Red-phase evidence:
+- Initial `npm --prefix frontend test` exited 1 when Vitest attempted to bundle `node:test` from `tests/login-welcome.test.mjs`:
+  `Cannot bundle Node.js built-in "node:test" imported from "tests/login-welcome.test.mjs".`
+- First Vitest migration run exited 1 because transformed `import.meta.url` was not a file URL. The test now resolves repository files from the frontend test working directory.
+- First browser layout run exited 1 at 1440px: expected page scroll width <= 1440, received 1480. Applied `boxSizing: "border-box"` to the padded main area; final browser test passed at both 1440 × 900 and 390 × 844.

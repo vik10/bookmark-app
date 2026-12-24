@@ -1,0 +1,80 @@
+{
+  "status": "done",
+  "summary": "Prepared ZF-10 PR handoff, changelog status, and evidence bundle from the approved spec and latest verification evidence.",
+  "questions": [],
+  "artifacts": [
+    {
+      "path": ".zerovity/out/pr-description.md",
+      "type": "pr_description"
+    },
+    {
+      "path": ".zerovity/out/evidence-bundle/INDEX.md",
+      "type": "evidence_bundle"
+    }
+  ],
+  "evidence": [
+    {
+      "type": "test",
+      "command": "npm --prefix frontend test",
+      "exitCode": 0,
+      "logPath": ".zerovity/out/evidence-bundle/validation.log",
+      "note": "Vitest passed 2 tests across 2 files; Playwright passed 1 browser test."
+    },
+    {
+      "type": "lint",
+      "command": "npm --prefix frontend run lint",
+      "exitCode": 0,
+      "logPath": ".zerovity/out/evidence-bundle/validation.log",
+      "note": "Frontend ESLint passed."
+    },
+    {
+      "type": "build",
+      "command": "npm --prefix frontend run build",
+      "exitCode": 0,
+      "logPath": ".zerovity/out/evidence-bundle/validation.log",
+      "note": "TypeScript compilation and Vite production build passed."
+    }
+  ],
+  "repos": [
+    {
+      "repo": "vik10/bookmark-app",
+      "changed": true,
+      "validation": "pass",
+      "logPath": ".zerovity/out/evidence-bundle/validation.log",
+      "note": "Latest evidence records frontend tests, lint, and production build as passing."
+    }
+  ],
+  "proposedRepos": [],
+  "testCoverage": {
+    "run": [
+      "Vitest",
+      "Playwright Chromium desktop and mobile viewport checks"
+    ],
+    "skipped": [
+      {
+        "test": "Login success and failure behavioral smoke tests",
+        "reason": "No recorded end-to-end login run; evidence only establishes that login code remained unchanged."
+      }
+    ]
+  },
+  "recommendation": "accept",
+  "findings": [],
+  "triage": {
+    "complexity": "S",
+    "risk": "low",
+    "skipSpec": false
+  },
+  "pathsTouched": [
+    ".zerovity/out/pr-description.md",
+    ".zerovity/out/evidence-bundle/",
+    ".zerovity/out/result.json"
+  ],
+  "tasks": [],
+  "candidateScore": [],
+  "knowledgeRefs": [],
+  "guardrails": {
+    "ran": false,
+    "findings": [],
+    "unavailable": "SHIP phase did not run a security guardrail; latest review security scan is bundled by separate source artifacts."
+  }
+}
