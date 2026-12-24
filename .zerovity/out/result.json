@@ -1,15 +1,19 @@
 {
   "status": "done",
-  "summary": "Added the protected /tutorials route and a responsive welcome heading below the shared header. Existing login and authentication source was unchanged.",
+  "summary": "Verified ZF-10 implementation against the approved spec. Build and lint pass, but the change lacks automated behavior tests and the shared protected layout renders a stray semicolon after the header.",
   "questions": [],
   "artifacts": [
     {
-      "path": ".zerovity/out/evidence.md",
-      "type": "evidence"
+      "path": ".zerovity/out/review.md",
+      "type": "review"
     },
     {
-      "path": ".zerovity/out/validation.log",
-      "type": "validation_log"
+      "path": ".zerovity/out/test-gaps.md",
+      "type": "test_gap"
+    },
+    {
+      "path": ".zerovity/out/security.md",
+      "type": "security"
     }
   ],
   "evidence": [
@@ -17,64 +21,71 @@
       "type": "build",
       "command": "npm --prefix frontend run build",
       "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "TypeScript and Vite production build passed."
+      "note": "TypeScript compilation and Vite production build passed."
     },
     {
       "type": "lint",
       "command": "npm --prefix frontend run lint",
       "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log",
       "note": "Frontend ESLint passed."
-    },
-    {
-      "type": "test_run",
-      "command": "node final source acceptance assertion",
-      "exitCode": 0,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "Verified route, exact text, one occurrence, and responsive wrapping style."
     },
     {
       "type": "test_run",
       "command": "pnpm test",
       "exitCode": 127,
-      "logPath": ".zerovity/out/validation.log",
-      "note": "Skipped because pnpm is unavailable and frontend/package.json has no test script."
+      "note": "Could not run: pnpm is unavailable and frontend/package.json has no test script."
+    },
+    {
+      "type": "source_assertion",
+      "command": "node final source acceptance assertion",
+      "exitCode": 0,
+      "note": "Confirmed route, exact single text occurrence, header-before-outlet source order, and responsive wrapping styles."
     }
   ],
   "repos": [
     {
       "repo": "vik10/bookmark-app",
       "changed": true,
-      "validation": "pass",
-      "logPath": ".zerovity/out/validation.log",
-      "note": "Build, lint, and focused source assertions passed; browser/manual checks were unavailable."
+      "validation": "fail",
+      "logPath": ".zerovity/out/review.md",
+      "note": "Build and lint pass; review recommends revise for a stray protected-layout semicolon and missing automated tests."
     }
   ],
+  "proposedRepos": [],
   "testCoverage": {
     "run": [
+      "npm --prefix frontend run lint",
+      "npm --prefix frontend run build",
       "node final source acceptance assertion"
     ],
     "skipped": [
       {
-        "test": "Desktop and mobile browser screenshots",
-        "reason": "No browser/desktop permission was available."
+        "test": "pnpm test",
+        "reason": "pnpm is unavailable and the frontend package defines no test script"
+      },
+      {
+        "test": "Desktop and mobile browser checks",
+        "reason": "No browser/desktop credentials or interactive session were available"
       },
       {
         "test": "Login success and failure smoke tests",
-        "reason": "No interactive browser session or credentials were available."
-      },
-      {
-        "test": "pnpm test",
-        "reason": "pnpm is unavailable and frontend/package.json defines no test script."
+        "reason": "No interactive browser session or credentials were available"
       }
     ]
   },
-  "recommendation": "accept",
+  "recommendation": "revise",
   "findings": [
     {
-      "severity": "low",
-      "text": "Visual desktop/mobile browser checks and login smoke tests could not be run in this environment."
+      "severity": "medium",
+      "file": "frontend/src/core/router/ProtectedLayout.tsx",
+      "line": 17,
+      "text": "<Header />; renders a literal semicolon in the protected layout; remove it."
+    },
+    {
+      "severity": "medium",
+      "file": "frontend/src/pages/Tutorials/Tutorials.tsx",
+      "line": 5,
+      "text": "There is no runnable automated test for the route, exact text, header placement, or desktop/mobile visibility; add focused test coverage."
     }
   ],
   "triage": {
@@ -83,25 +94,29 @@
     "skipSpec": false
   },
   "pathsTouched": [
-    "frontend/src/core/router/Router.tsx",
-    "frontend/src/pages/index.ts",
-    "frontend/src/pages/Tutorials/Tutorials.tsx",
-    "frontend/src/pages/Tutorials/index.ts",
-    ".zerovity/out/evidence.md",
-    ".zerovity/out/validation.log",
+    ".zerovity/out/review.md",
+    ".zerovity/out/test-gaps.md",
+    ".zerovity/out/security.md",
     ".zerovity/out/result.json"
   ],
-  "tasks": [
+  "tasks": [],
+  "candidateScore": [],
+  "knowledgeRefs": [
     {
-      "id": "ZF-10-T1",
-      "title": "Add the protected tutorials route and welcome page",
-      "paths": [
-        "frontend/src/core/router/Router.tsx",
-        "frontend/src/pages/Tutorials",
-        "frontend/src/pages/index.ts"
-      ],
-      "repo": "vik10/bookmark-app",
-      "details": "Added exact welcome text below the shared protected-layout header with responsive MUI wrapping."
+      "id": "01MAJ31SDEJ5CJYDM1VF4NQRFF",
+      "version": "v1",
+      "usedFor": "Jira AD-1 acceptance criteria"
+    },
+    {
+      "id": "repo-github-copilot-instructions-md",
+      "version": "v1",
+      "usedFor": "Repository validation and test conventions"
     }
-  ]
+  ],
+  "guardrails": {
+    "ran": true,
+    "version": "zerovity-security-scan",
+    "findings": [],
+    "unavailable": ""
+  }
 }
