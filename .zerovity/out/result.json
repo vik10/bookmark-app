@@ -1,119 +1,97 @@
 {
   "status": "done",
-  "summary": "Verified the ZF-10 revision. The prior semicolon defect is closed and Tutorials coverage was added, but the normal test command fails because Vitest collects a Node test file, and the viewport test does not prove real desktop/mobile layout visibility.",
+  "summary": "Migrated the existing login source test to Vitest and added a real Chromium viewport test for the Tutorials route. The browser check caught and verified a horizontal overflow fix.",
   "questions": [],
   "artifacts": [
     {
-      "path": ".zerovity/out/review.md",
-      "type": "markdown"
+      "path": ".zerovity/out/evidence.md",
+      "type": "evidence"
     },
     {
-      "path": ".zerovity/out/test-gaps.md",
-      "type": "markdown"
-    },
-    {
-      "path": ".zerovity/out/security.md",
-      "type": "markdown"
+      "path": ".zerovity/out/validation.log",
+      "type": "validation_log"
     }
   ],
   "evidence": [
     {
-      "type": "command",
-      "command": "npm --prefix frontend run build",
+      "type": "dependency_install",
+      "command": "npm --prefix frontend install --save-dev @playwright/test",
       "exitCode": 0,
-      "note": "TypeScript and Vite production build passed.",
-      "repo": "vik10/bookmark-app"
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Added Playwright and updated the frontend lockfile."
     },
     {
-      "type": "command",
+      "type": "test_run",
+      "command": "npm --prefix frontend test",
+      "exitCode": 0,
+      "logPath": ".zerovity/out/validation.log",
+      "note": "All Vitest tests and the Chromium browser geometry test passed."
+    },
+    {
+      "type": "lint",
       "command": "npm --prefix frontend run lint",
       "exitCode": 0,
-      "note": "Frontend ESLint passed.",
-      "repo": "vik10/bookmark-app"
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Frontend lint passed."
     },
     {
-      "type": "command",
-      "command": "npm --prefix frontend test",
-      "exitCode": 1,
-      "note": "Vitest passed the 2 Tutorials tests but failed suite collection for the incompatible node:test file.",
-      "repo": "vik10/bookmark-app"
-    },
-    {
-      "type": "command",
-      "command": "npm --prefix frontend test -- --exclude tests/login-welcome.test.mjs",
+      "type": "build",
+      "command": "npm --prefix frontend run build",
       "exitCode": 0,
-      "note": "The Tutorials Vitest suite passed with 2 tests.",
-      "repo": "vik10/bookmark-app"
-    },
-    {
-      "type": "command",
-      "command": "node --test frontend/tests/login-welcome.test.mjs",
-      "exitCode": 0,
-      "note": "The existing login welcome smoke test passed.",
-      "repo": "vik10/bookmark-app"
+      "logPath": ".zerovity/out/validation.log",
+      "note": "TypeScript compilation and Vite production build passed."
     }
   ],
   "repos": [
     {
       "repo": "vik10/bookmark-app",
-      "changed": false,
-      "validation": "fail",
-      "note": "The earlier semicolon defect is fixed and tests are added, but the normal test command fails and mobile layout proof is incomplete."
+      "changed": true,
+      "validation": "pass",
+      "logPath": ".zerovity/out/validation.log",
+      "note": "Complete frontend test command, lint, and build passed."
     }
   ],
-  "proposedRepos": [],
   "testCoverage": {
     "run": [
-      "npm --prefix frontend test",
-      "npm --prefix frontend test -- --exclude tests/login-welcome.test.mjs",
-      "node --test frontend/tests/login-welcome.test.mjs"
+      "login welcome message: exposes the exact welcome message outside the form",
+      "Tutorials route: renders exactly one welcome message below the shared header",
+      "Playwright: tutorials welcome remains fully visible without viewport overflow at 1440 x 900 and 390 x 844"
     ],
-    "skipped": [
-      {
-        "test": "Desktop/mobile real-browser screenshots",
-        "reason": "No browser automation or screenshot tooling was run."
-      }
-    ]
+    "skipped": []
   },
-  "recommendation": "revise",
-  "findings": [
-    {
-      "severity": "medium",
-      "file": "frontend/vite.config.ts",
-      "line": 7,
-      "text": "The normal test command fails suite collection because Vitest discovers frontend/tests/login-welcome.test.mjs, which uses node:test; exclude or migrate that file so one runner executes the full suite."
-    },
-    {
-      "severity": "medium",
-      "file": "frontend/src/pages/Tutorials/Tutorials.test.tsx",
-      "line": 43,
-      "text": "The desktop/mobile test changes innerWidth but does not measure real viewport overflow or clipping; add browser layout assertions at 1440 x 900 and 390 x 844."
-    }
-  ],
+  "recommendation": "accept",
+  "findings": [],
   "triage": {
     "complexity": "S",
-    "risk": "medium",
+    "risk": "low",
     "skipSpec": false
   },
   "pathsTouched": [
+    "frontend/package.json",
+    "frontend/package-lock.json",
+    "frontend/vite.config.ts",
+    "frontend/playwright.config.ts",
     "frontend/src/pages/Tutorials/Tutorials.tsx",
     "frontend/src/pages/Tutorials/Tutorials.test.tsx",
-    "frontend/src/core/router/Router.tsx",
-    "frontend/src/core/router/ProtectedLayout.tsx",
-    "frontend/vite.config.ts"
+    "frontend/tests/login-welcome.test.mjs",
+    "frontend/tests/browser/tutorials.html",
+    "frontend/tests/browser/tutorials.tsx",
+    "frontend/tests/browser/tutorials.spec.ts",
+    ".zerovity/out/evidence.md",
+    ".zerovity/out/validation.log",
+    ".zerovity/out/result.json"
   ],
-  "tasks": [],
-  "candidateScore": [],
-  "knowledgeRefs": [
+  "tasks": [
     {
-      "id": "ZF-10",
-      "version": "1",
-      "usedFor": "Approved ZF-10 specification and acceptance criteria"
+      "id": "ZF-10-T1",
+      "title": "Fix full-suite discovery and verify browser layout",
+      "paths": [
+        "frontend/tests/login-welcome.test.mjs",
+        "frontend/tests/browser",
+        "frontend/src/pages/Tutorials/Tutorials.tsx"
+      ],
+      "repo": "vik10/bookmark-app",
+      "details": "Moved the node:test suite to Vitest, added a real-browser viewport test, and fixed the horizontal overflow it detected."
     }
-  ],
-  "guardrails": {
-    "ran": true,
-    "findings": [],
-    "unavailable": "Real desktop/mobile browser automation and screenshots were not available."
-  }
+  ]
 }

@@ -2,7 +2,14 @@ import { Box, Typography } from "@mui/material";
 
 const Tutorials = () => {
   return (
-    <Box component="main" sx={{ width: "100%", p: { xs: 2, sm: 3 } }}>
+    <Box
+      component="main"
+      sx={{
+        boxSizing: "border-box",
+        width: "100%",
+        p: { xs: 2, sm: 3 },
+      }}
+    >
       <Typography
         component="h1"
         variant="h5"

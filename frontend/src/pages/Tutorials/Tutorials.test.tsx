@@ -39,26 +39,4 @@ describe("Tutorials route", () => {
     );
     expect(document.body.textContent).not.toContain("App Header;");
   });
-
-  it("uses a visible full-width responsive layout at desktop and mobile widths", () => {
-    for (const viewportWidth of [1440, 390]) {
-      window.innerWidth = viewportWidth;
-      window.dispatchEvent(new Event("resize"));
-
-      const view = render(<Tutorials />);
-      const messages = screen.getAllByText(
-        "Welcome to Zerovity Factory vikasssss",
-      );
-      const heading = screen.getByRole("heading", {
-        name: "Welcome to Zerovity Factory vikasssss",
-      });
-      const main = screen.getByRole("main");
-
-      expect(messages).toHaveLength(1);
-      expect(main).toHaveStyle({ width: "100%" });
-      expect(heading).toBeVisible();
-
-      view.unmount();
-    }
-  });
 });
