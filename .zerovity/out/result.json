@@ -1,39 +1,38 @@
 {
   "status": "done",
-  "summary": "Verified ZF-10. The implementation meets all acceptance criteria, prior findings are closed, and lint, build, Vitest, and Playwright pass.",
+  "summary": "Prepared ZF-10 PR handoff, changelog status, and evidence bundle from the approved spec and latest verification evidence.",
   "questions": [],
   "artifacts": [
     {
-      "path": ".zerovity/out/review.md",
-      "type": "review"
+      "path": ".zerovity/out/pr-description.md",
+      "type": "pr_description"
     },
     {
-      "path": ".zerovity/out/test-gaps.md",
-      "type": "test-gaps"
-    },
-    {
-      "path": ".zerovity/out/security.md",
-      "type": "security"
+      "path": ".zerovity/out/evidence-bundle/INDEX.md",
+      "type": "evidence_bundle"
     }
   ],
   "evidence": [
     {
-      "type": "command",
+      "type": "test",
+      "command": "npm --prefix frontend test",
+      "exitCode": 0,
+      "logPath": ".zerovity/out/evidence-bundle/validation.log",
+      "note": "Vitest passed 2 tests across 2 files; Playwright passed 1 browser test."
+    },
+    {
+      "type": "lint",
       "command": "npm --prefix frontend run lint",
       "exitCode": 0,
+      "logPath": ".zerovity/out/evidence-bundle/validation.log",
       "note": "Frontend ESLint passed."
     },
     {
-      "type": "command",
+      "type": "build",
       "command": "npm --prefix frontend run build",
       "exitCode": 0,
-      "note": "TypeScript and Vite production build passed."
-    },
-    {
-      "type": "command",
-      "command": "npm --prefix frontend test",
-      "exitCode": 0,
-      "note": "Vitest passed 2 tests and Playwright passed the tutorial viewport test."
+      "logPath": ".zerovity/out/evidence-bundle/validation.log",
+      "note": "TypeScript compilation and Vite production build passed."
     }
   ],
   "repos": [
@@ -41,20 +40,22 @@
       "repo": "vik10/bookmark-app",
       "changed": true,
       "validation": "pass",
-      "logPath": ".zerovity/out/review.md",
-      "note": "Review artifacts added; implementation code was not edited."
+      "logPath": ".zerovity/out/evidence-bundle/validation.log",
+      "note": "Latest evidence records frontend tests, lint, and production build as passing."
     }
   ],
   "proposedRepos": [],
   "testCoverage": {
     "run": [
-      "npm --prefix frontend run lint",
-      "npm --prefix frontend run build",
-      "npm --prefix frontend test",
-      "frontend/src/pages/Tutorials/Tutorials.test.tsx",
-      "frontend/tests/browser/tutorials.spec.ts"
+      "Vitest",
+      "Playwright Chromium desktop and mobile viewport checks"
     ],
-    "skipped": []
+    "skipped": [
+      {
+        "test": "Login success and failure behavioral smoke tests",
+        "reason": "No recorded end-to-end login run; evidence only establishes that login code remained unchanged."
+      }
+    ]
   },
   "recommendation": "accept",
   "findings": [],
@@ -64,22 +65,16 @@
     "skipSpec": false
   },
   "pathsTouched": [
-    ".zerovity/out/review.md",
-    ".zerovity/out/test-gaps.md",
-    ".zerovity/out/security.md",
+    ".zerovity/out/pr-description.md",
+    ".zerovity/out/evidence-bundle/",
     ".zerovity/out/result.json"
   ],
   "tasks": [],
   "candidateScore": [],
-  "knowledgeRefs": [
-    {
-      "id": "ZF-10",
-      "usedFor": "Approved acceptance criteria and technical design"
-    }
-  ],
+  "knowledgeRefs": [],
   "guardrails": {
-    "ran": true,
+    "ran": false,
     "findings": [],
-    "unavailable": ""
+    "unavailable": "SHIP phase did not run a security guardrail; latest review security scan is bundled by separate source artifacts."
   }
 }
