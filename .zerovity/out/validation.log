@@ -1,4 +1,5 @@
 # Discovered commands
 
-- Repository validation commands were not run because the approved spec is missing.
-- Spec lookup: `docs/specs/ZF-14.md` (missing)
+- From README.md: frontend build `npm run build` and lint `npm run lint` in `frontend/`
+- From frontend/package.json: build and lint scripts
+- Validation not run because the target repository and approved spec remain unresolved.
