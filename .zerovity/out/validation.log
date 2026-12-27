@@ -2,4 +2,5 @@
 
 - From README.md: frontend build `npm run build` and lint `npm run lint` in `frontend/`
 - From frontend/package.json: build and lint scripts
-- Validation not run because the target repository and approved spec remain unresolved.
+- The target repository is confirmed as vik10/bookmark-app.
+- Validation not run because docs/specs/ZF-14.md is absent and no approved acceptance criterion or technical design is available.

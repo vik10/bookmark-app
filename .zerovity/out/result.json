@@ -1,18 +1,12 @@
 {
   "status": "needs_input",
-  "summary": "The human response links to github.com/vik10/angular-17-spring-boot-demo, but the approved spec docs/specs/ZF-14.md is absent and the current workspace is vik10/bookmark-app. I cannot determine the target repository or whether the requested 14px style belongs in the linked application.",
+  "summary": "The human answer confirms that the linked GitHub repository is only an answer source and that ZF-14 remains in the current vik10/bookmark-app workspace. The approved docs/specs/ZF-14.md file is still absent, so implementation and test-first work are blocked.",
   "questions": [
     {
-      "id": "zf-14-target-and-spec",
-      "text": "Should ZF-14 be implemented in vik10/bookmark-app, or should work move to vik10/angular-17-spring-boot-demo?",
-      "kind": "add_repo",
-      "repo": "vik10/angular-17-spring-boot-demo",
-      "options": [
-        "Add vik10/angular-17-spring-boot-demo and provide ZF-14 spec there",
-        "Keep vik10/bookmark-app and add docs/specs/ZF-14.md",
-        "The linked GitHub repository is only the answer source, not the implementation target"
-      ],
-      "why": "This choice determines which repository and approved technical design must be used before test-first implementation."
+      "id": "zf-14-approved-spec",
+      "text": "Please provide docs/specs/ZF-14.md or attach the approved ZF-14 specification for this vik10/bookmark-app workspace.",
+      "kind": "context_request",
+      "why": "The spec is the source of truth and is required to identify the acceptance criterion, exact technical-design files, and test scope."
     }
   ],
   "artifacts": [
@@ -32,7 +26,7 @@
       "changed": false,
       "validation": "skipped",
       "logPath": ".zerovity/out/validation.log",
-      "note": "No implementation because the approved spec and target repository are unresolved."
+      "note": "No implementation or validation was performed because the approved ZF-14 spec is missing."
     }
   ],
   "testCoverage": {
@@ -40,7 +34,7 @@
     "skipped": [
       {
         "test": "ZF-14 font-size tests",
-        "reason": "The approved spec and implementation target are unresolved."
+        "reason": "The approved spec and acceptance criteria are unavailable."
       }
     ]
   },
@@ -48,12 +42,7 @@
   "findings": [
     {
       "severity": "high",
-      "text": "The human answer points to vik10/angular-17-spring-boot-demo, which does not match the current vik10/bookmark-app workspace.",
-      "file": ".zerovity/context/CONTEXT.md"
-    },
-    {
-      "severity": "high",
-      "text": "Approved specification docs/specs/ZF-14.md is still absent.",
+      "text": "Approved specification docs/specs/ZF-14.md is absent from the current vik10/bookmark-app workspace.",
       "file": "docs/specs/ZF-14.md"
     }
   ],
