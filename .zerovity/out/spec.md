@@ -17,13 +17,14 @@ Authenticated users need a visible evening welcome in the application header on 
 
 ## 4. Acceptance criteria
 - **AC1 (R1):** Given an authenticated user opens `/dashboard`, when the protected header renders, then it visibly contains the exact text `Good evening`. Check: manual browser steps: 1. Run the app with its configured backend and sign in with a test account. 2. Open `/dashboard`. 3. Confirm the header contains `Good evening`.
-- **AC2 (R1):** Given the browser is using a non-evening time or a different locale, when the authenticated header renders, then it still visibly contains the exact text `Good evening`. Check: manual steps: 1. Open `/dashboard` while the local time is not evening or set the browser locale to a non-default locale. 2. Confirm the header still contains `Good evening`; inspect `Header.tsx` to confirm it does not select text using time or locale.
-- **AC3 (R2):** Given `bookmark.json` contains the current brand value `My BookMark`, when the authenticated header renders, then `My BookMark` remains visible. Check: manual browser steps: 1. Sign in and open `/dashboard`. 2. Confirm `My BookMark` is visible in the header.
-- **AC4 (R3):** Given the authenticated user name is `Asha Example`, when the header renders, then `Asha Example` remains visible. Check: manual browser steps: 1. Use a test account whose authenticated profile supplies `Asha Example`. 2. Open `/dashboard` and confirm the name appears in the header.
-- **AC5 (R3):** Given the authenticated user has no name, when the header renders, then no blank or placeholder name is shown. Check: manual source-inspection steps: 1. Inspect the `userName` rendering condition in `Header.tsx`. 2. Confirm it renders no name element when `userName` is unset and has no fallback placeholder.
-- **AC6 (R4):** Given an authenticated user opens `/dashboard`, when the header renders, then the existing logout button remains visible with its configured logout label. Check: manual browser steps: 1. Sign in and open `/dashboard`. 2. Confirm the logout button is visible and labeled with the value of `bookmarkJson.bookmark_action_logout`.
-- **AC7 (R5):** Given the welcome value in `bookmark.json` is temporarily changed to `Test welcome`, when the authenticated header renders, then it displays `Test welcome` as the welcome message. Check: manual steps: 1. Temporarily change the configured welcome value to `Test welcome` and restart the frontend. 2. Open `/dashboard` while authenticated and confirm `Test welcome` appears in the header. 3. Restore the configured value to `Good evening`.
-- **AC8 (R5):** Given `bookmark.json` contains the configured welcome value, when the header implementation is inspected, then `Header.tsx` renders that value through `bookmarkJson` and does not duplicate `Good evening` as an inline display string. Check: manual source-inspection steps: 1. Locate the welcome key and value in `bookmark.json`. 2. Confirm `Header.tsx` renders the matching `bookmarkJson` property and contains no inline `Good evening` display string.
+- **AC2 (R1):** Given the browser's local time is not evening, when the authenticated header renders, then it still visibly contains the exact text `Good evening`. Check: manual steps: 1. Open `/dashboard` at a local time that is not evening. 2. Confirm the header contains `Good evening` and inspect `Header.tsx` to confirm it does not select text using the time.
+- **AC3 (R1):** Given the browser uses a non-default locale, when the authenticated header renders, then it still visibly contains the exact text `Good evening`. Check: manual steps: 1. Set the browser locale to a non-default locale and open `/dashboard`. 2. Confirm the header contains `Good evening` and inspect `Header.tsx` to confirm it does not select text using the locale.
+- **AC4 (R2):** Given `bookmark.json` contains the current brand value `My BookMark`, when the authenticated header renders, then `My BookMark` remains visible. Check: manual browser steps: 1. Sign in and open `/dashboard`. 2. Confirm `My BookMark` is visible in the header.
+- **AC5 (R3):** Given the authenticated user name is `Asha Example`, when the header renders, then `Asha Example` remains visible. Check: manual browser steps: 1. Use a test account whose authenticated profile supplies `Asha Example`. 2. Open `/dashboard` and confirm the name appears in the header.
+- **AC6 (R3):** Given the authenticated user has no name, when the header renders, then no blank or placeholder name is shown. Check: manual source-inspection steps: 1. Inspect the `userName` rendering condition in `Header.tsx`. 2. Confirm it renders no name element when `userName` is unset and has no fallback placeholder.
+- **AC7 (R4):** Given an authenticated user opens `/dashboard`, when the header renders, then the existing logout button remains visible with its configured logout label. Check: manual browser steps: 1. Sign in and open `/dashboard`. 2. Confirm the logout button is visible and labeled with the value of `bookmarkJson.bookmark_action_logout`.
+- **AC8 (R5):** Given the welcome value in `bookmark.json` is temporarily changed to `Test welcome`, when the authenticated header renders, then it displays `Test welcome` as the welcome message. Check: manual steps: 1. Temporarily change the configured welcome value to `Test welcome` and restart the frontend. 2. Open `/dashboard` while authenticated and confirm `Test welcome` appears in the header. 3. Restore the configured value to `Good evening`.
+- **AC9 (R5):** Given `bookmark.json` contains the configured welcome value, when the header implementation is inspected, then `Header.tsx` renders that value through `bookmarkJson` and does not duplicate `Good evening` as an inline display string. Check: manual source-inspection steps: 1. Locate the welcome key and value in `bookmark.json`. 2. Confirm `Header.tsx` renders the matching `bookmarkJson` property and contains no inline `Good evening` display string.
 
 ## 5. Technical design
 - `frontend/src/core/router/ProtectedLayout.tsx` renders `Header` for authenticated routes; public and login routes remain unchanged.
@@ -41,11 +42,11 @@ Authenticated users need a visible evening welcome in the application header on 
 
 | Requirement | Acceptance criteria | Planned check |
 |---|---|---|
-| R1 | AC1, AC2 | Authenticated browser check; inspect fixed rendering without time/locale selection |
-| R2 | AC3 | Authenticated browser check against `bookmark.json` brand value |
-| R3 | AC4, AC5 | Browser check with a supplied name and with `userName` unset |
-| R4 | AC6 | Authenticated browser check of the existing logout control and label |
-| R5 | AC7, AC8 | Temporary config-value browser check and source inspection |
+| R1 | AC1, AC2, AC3 | Authenticated browser checks at non-evening time and non-default locale |
+| R2 | AC4 | Authenticated browser check against `bookmark.json` brand value |
+| R3 | AC5, AC6 | Browser check with a supplied name and source inspection with `userName` unset |
+| R4 | AC7 | Authenticated browser check of the existing logout control and label |
+| R5 | AC8, AC9 | Temporary config-value browser check and source inspection |
 
 ## 8. Tasks
 - `header-welcome`: Add the configured Good-evening header message and verify it with focused checks (paths: `bookmark.json`, `frontend/src/components/Header.tsx`, `frontend/tests/`).
